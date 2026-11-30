@@ -1,20 +1,13 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, inject } from '@angular/core';
-import { adaptPack } from '../../core/adapt-pack';
-import { NavService } from '../../core/navigation/nav.service';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
 
-/** Заглушка выгрузки одного раздела: пункт меню есть, страницы раздела нет. */
+/** Заглушка выгрузки карьерных треков: пункт меню есть, страницы раздела нет. */
 @Component({
   selector: 'app-pack-empty',
   template: `
     <div class="c">
       <div class="cb pkempty">
         <b>В этой выгрузке нет этого раздела</b>
-        @if (adapt()) {
-          <p>Здесь только адаптация HR. Планы, шаблоны и этапы — в меню «Управление персоналом → Аттестация → Адаптации».</p>
-          <button class="btn pri" type="button" (click)="nav.go('adapt')">К адаптации</button>
-        } @else {
-          <p>Карьера — в меню «Мой кабинет». Профили должностей — в «Управление персоналом».</p>
-        }
+        <p>Карьера — в меню «Мой кабинет». Профили должностей — в «Управление персоналом».</p>
       </div>
     </div>
   `,
@@ -42,7 +35,4 @@ import { NavService } from '../../core/navigation/nav.service';
   host: { class: 'pg' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PackEmpty {
-  protected readonly nav = inject(NavService);
-  protected readonly adapt = adaptPack;
-}
+export class PackEmpty {}

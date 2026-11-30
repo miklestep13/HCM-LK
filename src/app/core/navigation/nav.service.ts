@@ -2,7 +2,6 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { ME_MENU, NAV_TABS, NavItem } from './nav.config';
-import { adaptPack } from '../adapt-pack';
 import { careerPack } from '../career-pack';
 import { ANGULAR_PAGES } from './pages';
 
@@ -44,9 +43,8 @@ export class NavService {
   go(page: string, attrs?: Record<string, string>): void {
     // выгрузка треков: меню на месте, страницы других разделов не открываются
     if (careerPack() && !CAREER_PACK_PAGES.has(page)) page = 'packempty';
-    if (adaptPack() && !ADAPT_PACK_PAGES.has(page)) page = 'packempty';
     const route = ANGULAR_PAGES[page];
-    const query = careerPack() ? { export: 'career', ...attrs } : adaptPack() ? { export: 'adapt', ...attrs } : attrs;
+    const query = careerPack() ? { export: 'career', ...attrs } : attrs;
     if (route) {
       // параметры меню (например, раздел обучения lt=cat) — в адрес страницы
       this.router.navigateByUrl(this.router.createUrlTree([route], { queryParams: query && Object.keys(query).length ? query : undefined }));
@@ -109,10 +107,6 @@ const MENU_DEFAULTS: Record<string, Record<string, string>> = { dev: { lt: 'my' 
 
 /** В файле для коллег живы только треки: сотрудник, список профилей и карточка должности. */
 const CAREER_PACK_PAGES = new Set(['career', 'careers', 'careerhr']);
-
-/** В файле адаптации HR жив только реестр руководителя. */
-const ADAPT_PACK_PAGES = new Set(['adapt']);
-
 
 /** название пункта меню по ключу страницы */
 function menuTitle(page: string): string {

@@ -245,7 +245,8 @@ export const routes: Routes = [
   {
     path: 'adapt',
     title: 'Адаптации · Q.HCM',
-    loadComponent: () => import('./pages/adapt/adapt-hr/adapt-hr').then((m) => m.AdaptHr),
+    data: { hr: true },
+    loadComponent: () => import('./pages/adapt/adapt').then((m) => m.Adapt),
   },
   {
     path: 'adaptplans',
