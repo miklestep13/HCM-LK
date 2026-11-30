@@ -62,7 +62,7 @@ import { MygoalviewState } from '../mygoalview.state';
                       ><span class="av" [class]="av(r.p.n, r.p.av)"></span><span class="cnm"><b>{{ r.p.n }}</b><small>{{ r.p.role || r.p.pos }}</small></span></span
                     >
                   } @else {
-                    <span class="gr">{{ txt() || bin() ? 'Руководитель' : 'По фактическому результату' }}</span>
+                    <span class="gr">По фактическому результату</span>
                   }
                 </td>
                 @if (txt()) {
@@ -223,11 +223,13 @@ export class MygoalviewRates {
     const finA = g.fin?.o ? g.fin : !txt && selfA ? { ...selfA, d: selfA.d } : null;
     const showFin = !txt || !!finA || st === 'fin' || st === 'wait';
     if (showFin) {
+      const mgrRow = txt || this.bin();
       R.push({
         k: 'fin',
         kind: 'fin',
-        p: null,
-        meth: txt || this.bin() ? 'Оценка руководителя' : 'Итоговая оценка',
+        // у качественной и бинарной — оценка руководителя (человек); у количественной — по факту
+        p: mgrRow && me ? { ...me, role: 'Руководитель', w: null } : null,
+        meth: mgrRow ? 'Оценка руководителя' : 'Итоговая оценка',
         A: finA,
         auto: auto && !!finA,
         st: finA ? 'done' : 'wait',
