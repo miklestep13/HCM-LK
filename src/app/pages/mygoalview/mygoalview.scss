@@ -738,6 +738,12 @@
   min-height: 0px;
   height: var(--glsegh,40px);
 }
+/* подпись «Итоговая оценка» → грейд: 6px как у .glvkv .l, без пустоты от height:40 / min-height:52 */
+:where(.pg-mygoalview) .glvkv > .glsrg,
+:where(.pg-mygoalview) .glsrf.glsrb .glvkv > .glsrg {
+  min-height: 0;
+  height: auto;
+}
 :where(.pg-mygoalview) .glbtbl .tbl td {
   vertical-align: middle;
 }
