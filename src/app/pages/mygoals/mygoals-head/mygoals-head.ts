@@ -1,15 +1,17 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject } from '@angular/core';
-import { goalAvgLetter, goalLetterCap } from '../../../core/demo/goals-store.service';
+import { goalAvgLetter, goalLetterCap, goalState } from '../../../core/demo/goals-store.service';
 import { MAP_ME } from '../../../data/goals.data';
 import { GOAL_STAGES, goalStatusOf } from '../../../interface/goal';
+import { Tone } from '../../../interface/common';
 import { roleWithGrade } from '../../../data/org.data';
 import { ME, ME_PHOTO } from '../../../data/people.data';
+import { Progress } from '../../../shared/ui/progress/progress';
 import { MygoalsState } from '../mygoals.state';
 
-
-/** Шапка карты (как у ИПР): название периода и этап, карточка сотрудника (фото, ФИО, должность с грейдом, «Подразделение: …» — только у руководителя); плитки — период, общий вес, итоговая оценка. */
+/** Шапка карты (как у ИПР): название периода и этап, карточка сотрудника; плитки — период, общий вес, итоговая оценка; снизу прогресс. */
 @Component({
   selector: '[mygoals-head]',
+  imports: [Progress],
   template: `
     <div class="cb">
       <div class="iptit">
@@ -42,6 +44,14 @@ import { MygoalsState } from '../mygoals.state';
           </div>
         </div>
       </div>
+      <app-progress
+        class="prgbar ipprg"
+        label="Выполнено"
+        [value]="progress() + '%'"
+        [percent]="progress()"
+        [tone]="progressTone()"
+        [caption]="'Закрыто ' + doneN() + ' из ' + totalN() + ' целей'"
+      />
     </div>
   `,
   encapsulation: ViewEncapsulation.None,
@@ -68,4 +78,15 @@ export class MygoalsHead {
     if (st === 'fin' && L.every((g) => g.fin?.o)) return goalAvgLetter(L.map((g) => [g.fin!.o, +(g.w ?? 0) || 0]));
     return '';
   });
+  /** закрытые цели — статус «Оценена» (как бейдж в списке) */
+  protected readonly doneN = computed(
+    () => this.s.list().filter((g) => goalState(g, this.s.stage())[1] === 'Оценена').length,
+  );
+  protected readonly totalN = computed(() => this.s.list().length);
+  protected readonly progress = computed(() =>
+    this.totalN() ? Math.round((this.doneN() / this.totalN()) * 100) : 0,
+  );
+  protected readonly progressTone = computed<Tone>(() =>
+    this.totalN() && this.doneN() === this.totalN() ? 'ok' : '',
+  );
 }

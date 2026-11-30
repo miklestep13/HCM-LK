@@ -249,7 +249,30 @@
   padding-bottom: 24px;
 }
 .pg-mygoals .ipkpi {
-  margin: 12px 0px 20px;
+  margin: 12px 0 0;
+}
+/* прогресс под плитками — как в шапке ИПР */
+.pg-mygoals .iphead .ipprg {
+  max-width: none;
+  width: 100%;
+  margin: 20px 0 0;
+}
+.pg-mygoals .prgbar .pr {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+}
+.pg-mygoals .prgbar .pr .l {
+  font: var(--q-font-ui-body-2);
+  color: var(--t3);
+}
+.pg-mygoals .prgbar .pr .v {
+  font: var(--q-font-ui-headline-2);
+  color: var(--t1);
+}
+.pg-mygoals .prgbar .bar {
+  margin-top: 8px;
 }
 .pg-mygoals .ipff {
   display: flex;
