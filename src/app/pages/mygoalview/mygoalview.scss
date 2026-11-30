@@ -769,7 +769,8 @@
 }
 :where(.pg-mygoalview) .glach2 {
   display: grid;
-  grid-template-columns: 16px minmax(0px, 1fr) minmax(0px, 1fr);
+  /* без оценки / без раскрытия — нет колонки под chevron */
+  grid-template-columns: minmax(0px, 1fr) minmax(0px, 1fr) 96px;
   align-items: center;
   gap: 12px;
   width: 100%;
@@ -783,6 +784,9 @@
   cursor: pointer;
   font: inherit;
   color: inherit;
+}
+:where(.pg-mygoalview) .glacr.afexp .glach2 {
+  grid-template-columns: 16px minmax(0px, 1fr) minmax(0px, 1fr) 96px;
 }
 :where(.pg-mygoalview) .glach2[disabled] {
   cursor: default;
@@ -827,9 +831,6 @@
   align-items: center;
   gap: 10px;
   min-width: 0px;
-}
-:where(.pg-mygoalview) .glach2 {
-  grid-template-columns: 16px minmax(0px, 1fr) minmax(0px, 1fr) 96px !important;
 }
 :where(.pg-mygoalview) .glacwt {
   display: flex;
@@ -1054,9 +1055,6 @@
 }
 .pg-mygoalview .gvrtbl {
   min-width: 820px;
-}
-.pg-mygoalview .gvrtbl thead th:first-child {
-  padding-left: 22px;
 }
 .pg-mygoalview .gvrtbl .afrow.afexp {
   cursor: pointer;
