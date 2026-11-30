@@ -1,7 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { DemoState } from '../../core/demo/demo-state.service';
 import { GoalsStore, goalOrder } from '../../core/demo/goals-store.service';
-import { GOAL_COLORS } from '../../data/goals.data';
 import { GoalStage } from '../../interface/goal';
 
 /** Состояние страницы «Карта целей»: этап, список целей этапа, сумма весов. Общее для блоков страницы. */
@@ -17,11 +16,5 @@ export class MygoalsState {
   readonly edit = computed(() => this.stage() === 'draft');
   /** цели этапа в порядке карты: компании, подразделения, индивидуальные */
   readonly list = computed(() => goalOrder(this.store.current()));
-  /** цвет цели в полосе весов — по порядку в карте */
-  readonly color = computed(() => {
-    const m = new Map<string, string>();
-    this.list().forEach((g, i) => m.set(g.id, GOAL_COLORS[i % GOAL_COLORS.length]));
-    return m;
-  });
   readonly weight = computed(() => this.list().reduce((a, g) => a + (+(g.w ?? 0) || 0), 0));
 }
