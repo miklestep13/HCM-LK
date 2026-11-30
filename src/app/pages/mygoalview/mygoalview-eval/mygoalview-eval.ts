@@ -34,13 +34,11 @@ interface Row {
           @let d = !!r.A?.o;
           @let docs = d ? okDocs(r.A!) : [];
           @let x = d && (!!r.A!.cm || !!docs.length);
-          <div class="glacr" [class.wait]="!d" [class.open]="opened().has(r.k)">
+          <div class="glacr" [class.wait]="!d" [class.afexp]="x" [class.open]="opened().has(r.k)">
             <button class="glach2" [disabled]="!x" [attr.aria-expanded]="opened().has(r.k)" (click)="flip(r.k)">
-              <span class="afchev">
-                @if (x) {
-                  <app-icon name="chevDown" />
-                }
-              </span>
+              @if (x) {
+                <span class="afchev"><app-icon name="chevDown" /></span>
+              }
               <span class="glacgr"
                 >@if (d) {
                   <span class="clbg" [class]="'g' + r.A!.o">{{ r.A!.o }}</span>

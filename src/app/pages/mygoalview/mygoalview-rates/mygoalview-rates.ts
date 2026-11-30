@@ -54,12 +54,11 @@ interface Rate {
               @let x = d && (!!r.A!.cm || !!docs.length);
               <tr class="afrow" [class.afexp]="x" [class.open]="x && opened().has(r.k)" (click)="x ? flip(r.k) : null">
                 <td>
+                  <!-- chevron только если есть что раскрыть; без оценки — без отступа под иконку -->
                   <span class="afcell"
-                    ><span class="afchev">
-                      @if (x) {
-                        <app-icon name="chevDown" />
-                      } </span
-                    ><b>{{ r.meth }}</b></span
+                    >@if (x) {
+                      <span class="afchev"><app-icon name="chevDown" /></span>
+                    }<b>{{ r.meth }}</b></span
                   >
                 </td>
                 <td>
