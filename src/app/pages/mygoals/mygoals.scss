@@ -480,12 +480,6 @@
   font: var(--q-font-ui-body-2);
   color: var(--q-content-text);
 }
-.pg-mygoals .glpkdot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex: 0 0 auto;
-}
 .pg-mygoals .glacg.glacw {
   grid-template-columns: repeat(3, minmax(0px, 1fr));
 }
@@ -495,12 +489,9 @@
   margin-top: 4px;
   align-items: center;
 }
-.pg-mygoals .glcw .glpkdot {
-  margin-left: 12px;
-}
 .pg-mygoals .glcw .fin {
   height: 34px;
-  padding-left: 8px;
+  padding-left: 12px;
   font-variant-numeric: tabular-nums;
 }
 .pg-mygoals .glcw .nusf {
