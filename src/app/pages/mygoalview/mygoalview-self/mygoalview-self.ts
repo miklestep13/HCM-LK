@@ -45,12 +45,15 @@ import { MygoalviewState } from '../mygoalview.state';
               }
             </div>
           </div>
-          <div class="glsrg">
-            @if (S.o) {
-              <span class="clbg" [class]="'g' + S.o">{{ S.o }}</span>{{ cap(S.o) }}
-            } @else {
-              <span class="gr">Оценка появится после выбора</span>
-            }
+          <div class="glvkv glrfin">
+            <span class="l">Итоговая оценка</span>
+            <div class="glsrg">
+              @if (S.o) {
+                <span class="clbg" [class]="'g' + S.o">{{ S.o }}</span>{{ cap(S.o) }}
+              } @else {
+                <span class="gr">Оценка появится после выбора</span>
+              }
+            </div>
           </div>
         </div>
       }

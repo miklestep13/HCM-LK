@@ -676,6 +676,11 @@
   color: var(--q-content-text);
   min-height: 52px;
 }
+/* подпись «Итоговая оценка» → грейд: как у соседних .glvkv (.l + 6px), без пустоты от min-height:52 */
+:where(.pg-mygoalview) .glvkv > .glsrg {
+  min-height: 0;
+  height: auto;
+}
 :where(.pg-mygoalview) .c.ipsect.ipcold > .ch {
   padding-bottom: 24px !important;
 }
