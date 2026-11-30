@@ -1,6 +1,6 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, effect, signal, untracked } from '@angular/core';
 import { CP_POSITION_DESC, CP_WAYS } from '../../data/career-path.data';
-import { CT_COMPS, CT_GRADES, CT_ROLE, CT_ROLE_DESC, CT_ROLES, CT_TPL_ROLE, ctNoGrade } from '../../data/career-track.data';
+import { CT_COMPS, CT_GRADES, CT_ROLE, CT_ROLES, CT_TPL_ROLE, ctNoGrade } from '../../data/career-track.data';
 import { ORG } from '../../data/org.data';
 import { EvMember, Member } from '../../interface/member';
 import { PickPerson } from '../../shared/ui/emp-pick/emp-pick';
@@ -16,9 +16,25 @@ export type HrWayKind = 'Курс' | 'Статья' | 'Книга' | 'Задач
 export interface HrGrade {
   name: string;
   desc: string;
+  /** интервал опыта: 0-1, 1-3, 3-6, более 6 */
+  expBand: string;
+  /** требования к опыту, свободный текст */
   exp: string;
+  /** уровень образования из списка */
+  eduLevel: string;
+  /** требование к образованию, свободный текст */
   edu: string;
 }
+
+const blankGrade = (name: string): HrGrade => ({ name, desc: '', expBand: '', exp: '', eduLevel: '', edu: '' });
+
+/** интервал и уровень шаблонной должности — те же значения, что в списках формы */
+const GRADE_FACT: Record<string, { exp: string; edu: string }> = {
+  Специалист: { exp: '0-1', edu: 'Неоконченное высшее' },
+  Старший: { exp: '1-3', edu: 'Высшее' },
+  Ведущий: { exp: '3-6', edu: 'Высшее' },
+  Главный: { exp: 'более 6', edu: 'Высшее' },
+};
 
 export interface HrComp {
   name: string;
@@ -98,9 +114,31 @@ export class CareerRoleStore {
   readonly compCatalog = CT_COMPS;
 
   private seq = 1;
+  /** снимок карточки на входе в правку: «Отмена» возвращает его */
+  private editSnap: { name: string; body: ReturnType<CareerRoleStore['snapshot']> } | null = null;
 
   constructor() {
     this.load('create');
+    effect(() => {
+      const editing = this.shaping();
+      untracked(() => {
+        if (!editing) {
+          this.editSnap = null;
+          return;
+        }
+        if (!this.editSnap) this.editSnap = { name: this.name(), body: this.snapshot() };
+      });
+    });
+  }
+
+  /** закрыть правку и вернуть карточку к виду до «Редактировать» */
+  discard(): void {
+    const snap = this.editSnap;
+    if (snap) {
+      this.name.set(snap.name);
+      this.restore(snap.body);
+    }
+    this.shaping.set(false);
   }
 
   setMode(mode: HrCardMode): void {
@@ -139,14 +177,14 @@ export class CareerRoleStore {
 
   setGrades(names: string[]): void {
     const prev = this.grades();
-    this.grades.set(orderGrades(names).map((name) => prev.find((g) => g.name === name) || { name, desc: '', exp: '', edu: '' }));
+    this.grades.set(orderGrades(names).map((name) => prev.find((g) => g.name === name) || blankGrade(name)));
   }
 
   /** карточка грейда из сайдбара: новый встает в порядок справочника, повторное сохранение обновляет поля */
   addGrade(g: HrGrade): void {
     const names = this.gradeNames().includes(g.name) ? this.gradeNames() : [...this.gradeNames(), g.name];
     const prev = this.grades();
-    this.grades.set(orderGrades(names).map((name) => (name === g.name ? { ...g, name } : prev.find((x) => x.name === name) || { name, desc: '', exp: '', edu: '' })));
+    this.grades.set(orderGrades(names).map((name) => (name === g.name ? { ...g, name } : prev.find((x) => x.name === name) || blankGrade(name))));
   }
 
   removeGrade(name: string): void {
@@ -203,22 +241,22 @@ export class CareerRoleStore {
     if (snap) this.restore(snap);
     else this.fromSample(name);
     this.name.set(name);
+    this.desc.set('');
   }
 
   /**
-   * Смена должности в копии: описание и набор грейдов — от новой должности.
-   * Грейд с тем же именем сохраняет поля образца. Компетенции и участники не трогаем.
+   * Смена должности в копии: набор грейдов — от новой должности.
+   * Грейд с тем же именем сохраняет поля образца. Описание, компетенции и участники не трогаем.
    */
   applyPost(name: string): void {
     const role = CT_ROLES.find((r) => r.name === name);
     if (!role) return;
     const prev = this.grades();
     this.name.set(role.name);
-    this.desc.set(this.roleDesc(role.id));
     this.grades.set(
       this.gradesOf(role.id).map((g) => {
         const was = prev.find((x) => x.name === g.name);
-        return was ? { name: g.name, desc: was.desc, exp: was.exp, edu: was.edu } : g;
+        return was ? { ...was, name: g.name } : g;
       }),
     );
   }
@@ -229,7 +267,7 @@ export class CareerRoleStore {
     if (!role) return;
     const full = role.id === CT_TPL_ROLE;
     this.name.set(role.name);
-    this.desc.set(this.roleDesc(role.id));
+    this.desc.set('');
     this.leader.set(role.leader);
     const experts = full ? CT_ROLE.people.filter((p) => p.tag === 'Эксперт').map((p) => p.name) : [];
     this.experts.set(experts);
@@ -272,18 +310,17 @@ export class CareerRoleStore {
     this.members.set(snap.members);
   }
 
-  private roleDesc(id: string): string {
-    return id === CT_TPL_ROLE ? CT_ROLE.desc : CT_ROLE_DESC[id] || '';
-  }
-
   /** грейды, привязанные к должности. Без лестницы — пусто, у шаблона — заполненные требования */
   private gradesOf(id: string): HrGrade[] {
     if (ctNoGrade(id)) return [];
-    return CT_GRADES.map((name) => {
-      if (id !== CT_TPL_ROLE) return { name, desc: '', exp: '', edu: '' };
-      const x = CT_ROLE.grades.find((row) => row.grade === name);
-      return x ? { name, desc: x.desc, exp: x.exp, edu: x.edu } : { name, desc: '', exp: '', edu: '' };
-    });
+    return CT_GRADES.map((name) => (id === CT_TPL_ROLE ? this.gradeFromRole(name) : blankGrade(name)));
+  }
+
+  /** шаблон должности: интервал и уровень из формы, текст требования — если он задан */
+  private gradeFromRole(name: string): HrGrade {
+    const x = CT_ROLE.grades.find((row) => row.grade === name);
+    const band = GRADE_FACT[name];
+    return { ...blankGrade(name), desc: x?.desc || '', exp: x?.exp || '', edu: x?.edu || '', expBand: band?.exp || '', eduLevel: band?.edu || '' };
   }
 
   private load(mode: HrCardMode): void {
@@ -304,12 +341,7 @@ export class CareerRoleStore {
     this.desc.set(CP_POSITION_DESC);
     this.leader.set('Волков Андрей Ильич');
     this.experts.set(['Кузьмин Петр Иванович', 'Попов Максим Андреевич']);
-    this.grades.set(
-      CT_GRADES.map((name) => {
-        const g = CT_ROLE.grades.find((x) => x.grade === name);
-        return g ? { name, desc: g.desc, exp: g.exp, edu: g.edu } : { name, desc: '', exp: '', edu: '' };
-      }),
-    );
+    this.grades.set(CT_GRADES.map((name) => this.gradeFromRole(name)));
     this.comps.set(
       CT_ROLE.comps.map((c) => ({
         name: c.name,

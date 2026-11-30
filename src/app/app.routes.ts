@@ -245,8 +245,7 @@ export const routes: Routes = [
   {
     path: 'adapt',
     title: 'Адаптации · Q.HCM',
-    data: { hr: true },
-    loadComponent: () => import('./pages/adapt/adapt').then((m) => m.Adapt),
+    loadComponent: () => import('./pages/adapt/adapt-hr/adapt-hr').then((m) => m.AdaptHr),
   },
   {
     path: 'adaptplans',
@@ -310,7 +309,7 @@ export const routes: Routes = [
   },
   {
     path: 'career',
-    title: 'Карьерный трек · Q.HCM',
+    title: 'Карьера · Q.HCM',
     loadComponent: () => import('./pages/career/career').then((m) => m.Career),
   },
   {
@@ -322,6 +321,11 @@ export const routes: Routes = [
     path: 'careerhr',
     title: 'Карточка должности · Q.HCM',
     loadComponent: () => import('./pages/career-card/career-card').then((m) => m.CareerCard),
+  },
+  {
+    path: 'packempty',
+    title: 'Q.HCM',
+    loadComponent: () => import('./pages/pack-empty/pack-empty').then((m) => m.PackEmpty),
   },
   {
     path: 'legacy/:page',

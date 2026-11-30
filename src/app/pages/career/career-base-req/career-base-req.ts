@@ -6,6 +6,7 @@ import { CT_GRADES, CT_ROLE } from '../../../data/career-track.data';
 import { CpWay } from '../../../interface/career-path';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { CtLevel } from '../../ctrack/ct-level';
+import { extraReqs } from '../career-req/career-req';
 
 /**
  * Требования грейда в карточке стандарта (роль HR): тот же вид, что у сотрудника —
@@ -22,10 +23,18 @@ import { CtLevel } from '../../ctrack/ct-level';
       @if (gradeReq(); as g) {
         <p class="cpdesc">{{ g.desc }}</p>
       }
-      <div class="cpkpi">
-        <div class="rst"><div class="l">Опыт</div><div class="v">{{ kpi().exp }}</div></div>
-        <div class="rst"><div class="l">Образование</div><div class="v">{{ kpi().edu }}</div></div>
-      </div>
+      @if (extras().length) {
+        <div class="cpxreq" [class.open]="extraOpen()">
+          <button type="button" class="cpxreq-h" [attr.aria-expanded]="extraOpen()" (click)="extraOpen.set(!extraOpen())">
+            <app-icon name="chevSm" />Дополнительные требования
+          </button>
+          @if (extraOpen()) {
+            @for (f of extras(); track f.l) {
+              <div class="cpxreq-f"><span class="l">{{ f.l }}</span>{{ f.v }}</div>
+            }
+          }
+        </div>
+      }
 
       <div class="cpsect">
         <div class="cpsh">
@@ -111,13 +120,14 @@ export class CareerBaseReq {
   protected readonly s = inject(CareerStore);
   private readonly nav = inject(NavService);
   private readonly openedOn = signal<{ grade: string; comps: string[] }>({ grade: '', comps: [] });
+  protected readonly extraOpen = signal(true);
 
   protected readonly gradeReq = computed(() => CT_ROLE.grades.find((g) => g.grade === this.s.standardGrade()));
   protected readonly rows = computed(() => {
     const i = CT_GRADES.indexOf(this.s.standardGrade());
     return CT_ROLE.comps.filter((c) => !!c.levels[i]).map((c) => ({ comp: c.name, group: c.group, need: c.levels[i] }));
   });
-  protected readonly kpi = computed(() => CP_KPI[this.s.standardGrade()] || { exp: '—', edu: '—' });
+  protected readonly extras = computed(() => extraReqs(CP_KPI[this.s.standardGrade()], this.gradeReq()));
   protected readonly opened = computed(() => (this.openedOn().grade === this.s.standardGrade() ? this.openedOn().comps : []));
 
   protected criteria(): string[] {

@@ -172,7 +172,7 @@
                       <app-select [options]="roles()" placeholder="Выберите роль" [value]="C.roles[0] || ''" (valueChange)="setRoles(r, [$event])" />
                     } @else {
                       <!-- ролей может быть несколько — чипами -->
-                      <app-chip-select [options]="roles()" placeholder="Выберите роли" [value]="C.roles" (valueChange)="setRoles(r, $event)" />
+                      <app-chip-select [options]="roles()" [disabled]="lockedRoles(r)" placeholder="Выберите роли" [value]="C.roles" (valueChange)="setRoles(r, $event)" />
                     }
                   } @else {
                     <span class="evmroles">

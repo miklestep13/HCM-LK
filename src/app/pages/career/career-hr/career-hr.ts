@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, effect, inject, untracked } from '@angular/core';
 import { CareerRoleStore } from '../../../core/demo/career-role.service';
+import { NavService } from '../../../core/navigation/nav.service';
 import { EVM_TYPES } from '../../../data/event-members.data';
 import { CT_ROLES } from '../../../data/career-track.data';
-import { EvCol } from '../../../interface/member';
+import { EvCol, EvMember } from '../../../interface/member';
 import { Field } from '../../../shared/ui/field/field';
+import { Grow } from '../../../shared/ui/grow/grow';
 import { Select } from '../../../shared/ui/select/select';
 import { ConfirmService } from '../../../shared/ui/confirm/confirm.service';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
@@ -19,7 +21,7 @@ import { CareerHrView } from './career-hr-view';
  */
 @Component({
   selector: 'app-career-hr',
-  imports: [Field, Select, EventMembers, CareerHrGrades, CareerHrComps, CareerHrView],
+  imports: [Field, Grow, Select, EventMembers, CareerHrGrades, CareerHrComps, CareerHrView],
   template: `
     @if (s.form()) {
       <div class="c">
@@ -28,8 +30,8 @@ import { CareerHrView } from './career-hr-view';
             <app-field label="Наименование должности" required full [filled]="!!s.name()">
               <app-select [options]="posts" [search]="true" placeholder="Выберите должность" [value]="s.name()" (valueChange)="pickPost($event)" />
             </app-field>
-            <app-field label="Описание" full class="dis" [filled]="!!s.desc()">
-              <textarea class="fta" rows="3" placeholder="Чем занимается сотрудник на этой должности" [value]="s.desc()" disabled></textarea>
+            <app-field label="Основные обязанности и задачи" full [filled]="!!s.desc()">
+              <textarea class="fta" appGrow [appGrow]="s.desc()" rows="6" placeholder="Чем занимается сотрудник на этой должности" [value]="s.desc()" (input)="s.desc.set($any($event.target).value)"></textarea>
             </app-field>
           </div>
         </div>
@@ -40,13 +42,15 @@ import { CareerHrView } from './career-hr-view';
       <div
         class="c"
         event-members
-        title="Участники"
+        title="Лидеры и эксперты"
         [(rows)]="s.members"
         [pool]="s.memberPool"
         [types]="memberTypes"
         [roles]="memberRoles"
         [cols]="formCols"
         [sole]="leaderSole"
+        roleMode="multi"
+        newRole="Эксперт"
         edit="all"
         filters
         searchPlaceholder="Поиск по ФИО или должности"
@@ -62,6 +66,7 @@ import { CareerHrView } from './career-hr-view';
     @if (s.form()) {
       <div class="c hrisl">
         <div class="hrff">
+          <button type="button" class="btn raised" (click)="cancel()">Отмена</button>
           @if (s.mode() === 'create' && !s.kept()) {
             <button type="button" class="btn pri" (click)="create()">Создать</button>
           } @else {
@@ -78,6 +83,7 @@ import { CareerHrView } from './career-hr-view';
 })
 export class CareerHr {
   protected readonly s = inject(CareerRoleStore);
+  private readonly nav = inject(NavService);
   protected readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
   protected readonly memberTypes = EVM_TYPES;
@@ -91,13 +97,27 @@ export class CareerHr {
 
   constructor() {
     effect(() => {
-      const rows = this.s.members().filter((r) => r.n);
-      const leader = rows.find((r) => r.roles.includes('Лидер должности'))?.n || '';
-      const experts = rows.filter((r) => r.roles.includes('Эксперт')).map((r) => r.n);
+      const rows = this.s.members();
+      const fixed = this.oneLeader(rows);
+      const named = fixed.filter((r) => r.n);
+      const leader = named.find((r) => r.roles.includes('Лидер должности'))?.n || '';
+      const experts = named.filter((r) => r.roles.includes('Эксперт')).map((r) => r.n);
       untracked(() => {
+        if (fixed.some((r, i) => r !== rows[i])) this.s.members.set(fixed);
         if (this.s.leader() !== leader) this.s.leader.set(leader);
         if (this.s.experts().join('|') !== experts.join('|')) this.s.experts.set(experts);
       });
+    });
+  }
+
+  /** лидер должности один. У него может быть и «Эксперт». У остальных эта роль снимается, если попала в данные дважды */
+  private oneLeader(rows: EvMember[]): EvMember[] {
+    const keeper = rows.find((r) => r.n && r.roles.includes('Лидер должности'))?.id ?? rows.find((r) => r.roles.includes('Лидер должности'))?.id;
+    return rows.map((r) => {
+      if (!keeper || r.id === keeper || !r.roles.includes('Лидер должности')) return r;
+      const roles = r.roles.filter((x) => x !== 'Лидер должности');
+      const next = roles.length ? roles : ['Эксперт'];
+      return r.roles.length === next.length && r.roles.every((x, i) => x === next[i]) ? r : { ...r, roles: next };
     });
   }
 
@@ -110,6 +130,16 @@ export class CareerHr {
     }
     this.s.fromSample(name);
     this.s.members.set([]);
+  }
+
+  /** создание — назад к списку, правка — карточка как до входа в форму */
+  protected cancel(): void {
+    if (this.s.mode() === 'create' && !this.s.kept()) {
+      this.s.setMode('create');
+      this.nav.go('careers');
+      return;
+    }
+    this.s.discard();
   }
 
   protected create(): void {

@@ -18,6 +18,26 @@
 .pg-careers .ctt td.ctname {
   padding-left: 0;
 }
+.pg-careers .ctt td.ctgrp .gltags {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.pg-careers .ctt td.ctgrp .bdg {
+  white-space: nowrap;
+}
+.pg-careers button.ctmore {
+  border: 0;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+.pg-careers button.ctmore:hover,
+.pg-careers button.ctmore[aria-expanded='true'] {
+  background: var(--q-base-100);
+  color: var(--t1);
+}
+.pg-careers .ctgrpp .gltags {
+  max-width: 240px;
+}
 .pg-careers .ctt :is(th, td).tact {
   width: 1%;
   min-width: 0;
@@ -257,6 +277,26 @@
 .pg-careers .ctt th.stb,
 .pg-careers .ctt td.stb {
   background: none;
+}
+.pg-careers .ctprg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 132px;
+}
+.pg-careers .ctprg .bar {
+  flex: 1 1 auto;
+  width: 88px;
+  min-width: 48px;
+  margin-top: 0;
+}
+.pg-careers .ctprgv {
+  flex: none;
+  width: 36px;
+  text-align: right;
+  font: var(--q-font-ui-description-1);
+  font-variant-numeric: tabular-nums;
+  color: var(--q-content-text);
 }
 .pg-careers .stb .bdg {
   display: inline-flex;

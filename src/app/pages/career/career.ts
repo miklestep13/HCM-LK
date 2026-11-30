@@ -5,25 +5,25 @@ import { filter } from 'rxjs';
 import { CareerStore } from '../../core/demo/career-store.service';
 import { CareerRoleStore, HrCardMode } from '../../core/demo/career-role.service';
 import { DevPanelService, devValue } from '../../core/layout/dev-panel/dev-panel.service';
-import { CP_SCENARIOS } from '../../data/career-path.data';
+import { CP_EXPERTS, CP_SCENARIOS } from '../../data/career-path.data';
 import { EVM_TYPES } from '../../data/event-members.data';
+import { ORG } from '../../data/org.data';
 import { CpScenario } from '../../interface/career-path';
-import { EvCol } from '../../interface/member';
+import { EvCol, EvMember } from '../../interface/member';
 import { PageHead } from '../../shared/ui/page-head/page-head';
 import { EventMembers } from '../../widgets/event-members/event-members';
 import { CareerEmpty } from './career-empty/career-empty';
-import { CareerExperts } from './career-experts/career-experts';
 import { CareerHr } from './career-hr/career-hr';
 import { CareerReq } from './career-req/career-req';
 import { CareerRoad } from './career-road/career-road';
 
 /**
- * «Мой кабинет → Карьерный трек»: возможности развития, требования грейда, кураторы должности.
+ * «Мой кабинет → Карьера»: возможности развития, требования грейда, кураторы должности.
  * Освоенный грейд зеленый. Синий шаг — только заявленный переход; без ИПР и плана соединитель серый.
  */
 @Component({
   selector: 'app-career',
-  imports: [PageHead, CareerRoad, CareerReq, CareerExperts, CareerEmpty, CareerHr, EventMembers],
+  imports: [PageHead, CareerRoad, CareerReq, CareerEmpty, CareerHr, EventMembers],
   template: `
     <app-page-head [title]="pageTitle()" [noBack]="true">
       @if (s.viewer() === 'hr' && !role.form()) {
@@ -42,31 +42,39 @@ import { CareerRoad } from './career-road/career-road';
       <app-career-empty [kind]="$any(s.scenario())" />
     } @else {
       <div class="c" career-road></div>
-      <div class="cols cpcols">
-        <div class="cM">
-          <div class="c" career-req></div>
-          <div
-            class="c"
-            event-members
-            title="Сотрудники с должностью"
-            [rows]="staff()"
-            [pool]="role.memberPool"
-            [types]="memberTypes"
-            [roles]="staffRoles()"
-            [cols]="staffCols"
-            memberLabel="Сотрудник"
-            roleLabel="Грейд"
-            fromLabel="Дата присвоения"
-            edit="none"
-            filters
-            paging="pages"
-            roleMode="single"
-          ></div>
-        </div>
-        <div class="cR">
-          <div class="c" career-experts></div>
-        </div>
-      </div>
+      <div class="c" career-req></div>
+      <div
+        class="c"
+        event-members
+        title="Лидеры и эксперты"
+        [rows]="experts()"
+        [pool]="role.memberPool"
+        [types]="memberTypes"
+        [roles]="expertRoles"
+        [cols]="expertCols"
+        memberLabel="Сотрудник"
+        edit="none"
+        filters
+        paging="pages"
+        roleMode="single"
+      ></div>
+      <div
+        class="c"
+        event-members
+        title="Сотрудники с должностью"
+        [rows]="staff()"
+        [pool]="role.memberPool"
+        [types]="memberTypes"
+        [roles]="staffRoles()"
+        [cols]="staffCols"
+        memberLabel="Сотрудник"
+        roleLabel="Грейд"
+        fromLabel="Дата присвоения"
+        edit="none"
+        filters
+        paging="pages"
+        roleMode="single"
+      ></div>
     }
   `,
   styleUrl: './career.scss',
@@ -81,6 +89,15 @@ export class Career {
 
   protected readonly memberTypes = EVM_TYPES;
   protected readonly staffCols: EvCol[] = ['member', 'role', 'from'];
+  /** лидер и эксперты должности: одни и те же на всех сценариях и грейдах */
+  protected readonly expertRoles = ['Лидер', 'Эксперт'];
+  protected readonly expertCols: EvCol[] = ['member', 'role', 'from'];
+  protected readonly experts = computed<EvMember[]>(() =>
+    CP_EXPERTS.map((e) => {
+      const n = ORG.find((x) => x.name === e.name);
+      return { id: e.name, n: e.name, pos: n?.role || e.pos, dep: n?.unit, av: n?.av || 'av1', type: 'Сотрудник', roles: [e.tag], from: e.from };
+    }),
+  );
   /** состав таблицы следует выбранной ступени на дорожке */
   protected readonly staff = computed(() => this.role.trackStaff().filter((h) => h.roles.includes(this.s.grade())));
   protected readonly staffRoles = computed(() => [this.s.grade()]);
@@ -94,7 +111,7 @@ export class Career {
   }
 
   protected readonly pageTitle = computed(() => {
-    if (this.s.viewer() !== 'hr') return 'Карьерный трек';
+    if (this.s.viewer() !== 'hr') return 'Карьера';
     return this.role.mode() === 'create' && !this.role.kept() ? 'Добавление профиля должности' : 'Профиль должности';
   });
 
@@ -137,7 +154,7 @@ export class Career {
         off.push(
           this.dev.register({
             id: 'careerScenario',
-            label: 'Карьерный трек',
+            label: 'Карьера',
             options: CP_SCENARIOS,
             value: devValue<CpScenario>(
               () => this.s.scenario(),

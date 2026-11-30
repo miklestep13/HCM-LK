@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { adaptPack } from '../../adapt-pack';
 import { careerPack } from '../../career-pack';
 import { DevPanelService } from './dev-panel.service';
 import { Seg } from '../../../shared/ui/seg/seg';
@@ -41,5 +42,5 @@ export class DevPanel {
   protected readonly svc = inject(DevPanelService);
   protected readonly open = signal(false);
   /** для скриншотов: в адресе есть noDemo (например, #/absences?noDemo=1) — кнопку «Демо» не показываем */
-  protected readonly hide = /[?&]noDemo\b/.test(location.href) || careerPack();
+  protected readonly hide = /[?&]noDemo\b/.test(location.href) || careerPack() || adaptPack();
 }

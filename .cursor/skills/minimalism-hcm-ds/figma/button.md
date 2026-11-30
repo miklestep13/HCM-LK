@@ -6,19 +6,19 @@ key `27a1c19e655f548e69bb7bdf261923d70760db87`. Компонент исправ�
 
 ## 1. Варианты и свойства
 
-84 варианта — не полная матрица, есть только перечисленные сочетания (каждое × 6 состояний).
+84 варианта — не полная матрица, есть только перечисленные сочетания (каждое × 6 состояний). Иконка у текстовой кнопки — не отдельный вариант, а свойства `Show icon` и `Icon`.
 
 | Свойство Figma | Значения | По умолчанию |
 |---|---|---|
 | `Variant` | Primary, Secondary, White, Ghost, Link | Primary |
 | `Intent` | Default, Destructive | Default |
-| `Content` | Text, Icon only, Text with icon | Text |
+| `Content` | Text, Icon only | Text |
 | `Size` | M, S | M |
 | `State` | Default, Hover, Pressed, Focus, Disabled, Loading | Default |
 | `Icon#102:0` | Подмена экземпляра: иконки Q.Icons (`pi-*`, вариант `Size=18 px`, уменьшен до 16) | у каждого варианта своя |
-| `Label#15:249` | Text, «Кнопка» | — |
-| `Link label#15:431` | Text, «Ссылка» | — |
-| `Show icon#15:340` | Boolean, иконка в `Text with icon` | true |
+| `Label#15:249` | Text, `Button` | — |
+| `Link label#15:431` | Text, `Link` | — |
+| `Show icon#15:340` | Boolean, иконка слева от текста у `Content=Text` (в Loading скрыта — вместо нее спиннер) | false |
 
 Предпочтительные иконки свойства `Icon`: pi-filter, pi-pencil, pi-trash, pi-chevron-left, pi-plus, pi-ellipsis-h.
 
@@ -26,10 +26,8 @@ key `27a1c19e655f548e69bb7bdf261923d70760db87`. Компонент исправ�
 
 | Сочетание | Размеры | Иконка по умолчанию | Соответствие ДС |
 |---|---|---|---|
-| Primary · Default · Text | M, S | — | Primary |
-| Primary · Default · Text with icon | M | pi-plus | Primary «+ Добавить» |
-| Secondary · Default · Text | M, S | — | Secondary (мягкая; раньше Raised) |
-| Secondary · Default · Text with icon | M | pi-plus | Secondary с иконкой |
+| Primary · Default · Text | M, S | pi-plus (при `Show icon`) | Primary; с иконкой — «+ Добавить» |
+| Secondary · Default · Text | M, S | pi-plus (при `Show icon`) | Secondary (мягкая; раньше Raised) |
 | White · Default · Text | M, S | — | White — только на голубом фоне |
 | Secondary · Destructive · Text | M, S | — | Danger (заливка) |
 | Secondary · Default · Icon only | M | pi-filter | `.q-ib--soft` (воронка фильтров) |
@@ -87,7 +85,7 @@ key `27a1c19e655f548e69bb7bdf261923d70760db87`. Компонент исправ�
 2. Вариант по имени, например `Variant=Primary, Intent=Default, Content=Text, Size=M, State=Default`.
    Тип выбирать по `button.md`, §2; соответствие — таблица §1. Сочетания нет — не собирать кнопку фигурами, сообщить.
 3. Текст: `inst.setProperties({ 'Label#15:249': 'Сохранить' })`, у ссылки — `'Link label#15:431'`.
-4. Иконка: `inst.setProperties({ 'Icon#102:0': iconComponent.id })`, где `iconComponent` — `Size=18 px` из набора
+4. Иконка: у текстовой кнопки сначала `'Show icon#15:340': true`, затем `inst.setProperties({ 'Icon#102:0': iconComponent.id })`, где `iconComponent` — `Size=18 px` из набора
    Q.Icons, например «Еще» — pi-ellipsis-h (`importComponentByKeyAsync('90c7eb8037771288916694f47e71a45d72fd06e9')`).
 5. На голубом фоне — `Variant=White`, на белом и сером — `Variant=Secondary`.
 6. Группа — горизонтальный auto layout, gap 8, выравнивание вправо, Primary последней.

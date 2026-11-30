@@ -23,6 +23,15 @@ export const ICONS: Record<string, string> = {
     '<svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.4"></circle><path d="M8 4.6V8l2.4 1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
   pin: '<svg viewBox="0 0 16 16" fill="none"><path d="M8 14.2s4.4-4 4.4-7.4a4.4 4.4 0 1 0-8.8 0c0 3.4 4.4 7.4 4.4 7.4Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path><circle cx="8" cy="6.8" r="1.6" stroke="currentColor" stroke-width="1.4"></circle></svg>',
   user: '<svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="4.6" r="2.4" stroke="currentColor" stroke-width="1.3"></circle><path d="M2.2 12.2a4.8 4.8 0 0 1 9.6 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path></svg>',
+  /** Основная роль: человек на своей должности, без черты снизу */
+  roleMain:
+    '<svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="2.1" stroke="currentColor" stroke-width="1.4"></circle><path d="M3.4 11.4a4.6 4.6 0 0 1 9.2 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>',
+  /** Дополнительная роль: ту же должность можно совмещать */
+  roleExtra:
+    '<svg viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5.2" r="1.9" stroke="currentColor" stroke-width="1.4"></circle><path d="M2.2 12a3.8 3.8 0 0 1 6.2-1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path><path d="M11.2 6.4v4.2M9.1 8.5h4.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>',
+  /** Должность без лестницы грейдов */
+  noGrade:
+    '<svg viewBox="0 0 16 16" fill="none"><path d="M3.2 4.4h5.4M3.2 8h3.8M3.2 11.6h2.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path><path d="M10.4 3.2 13.4 12.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>',
   gift: '<svg viewBox="0 0 14 14" fill="none"><rect x="1.8" y="5.6" width="10.4" height="6.6" rx="1.1" stroke="currentColor" stroke-width="1.3"></rect><path d="M1.2 5.6h11.6v2.1H1.2zM7 5.6v6.6" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path><path d="M7 5.6S6.2 1.8 4.4 1.8a1.6 1.6 0 0 0 0 3.2H7Zm0 0s.8-3.8 2.6-3.8a1.6 1.6 0 0 1 0 3.2H7Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg>',
   heartSm:
     '<svg viewBox="0 0 14 14" fill="none"><path d="M7 11.8S1.6 8.6 1.6 5.2A2.9 2.9 0 0 1 7 3.7a2.9 2.9 0 0 1 5.4 1.5c0 3.4-5.4 6.6-5.4 6.6Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg>',

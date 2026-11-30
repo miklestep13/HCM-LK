@@ -5,6 +5,8 @@ export interface CtRoleRow {
   /** лидер роли — человек из оргструктуры */
   leader: string;
   direction: string;
+  /** функциональные группы. У должности их может быть несколько */
+  groups: string[];
   kind: 'Основная' | 'Дополнительная';
   comps: number;
   people: number;

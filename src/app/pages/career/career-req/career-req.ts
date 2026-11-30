@@ -35,10 +35,18 @@ import { CtLevel } from '../../ctrack/ct-level';
       @if (gradeReq(); as g) {
         <p class="cpdesc">{{ g.desc }}</p>
       }
-      <div class="cpkpi">
-        <div class="rst"><div class="l">Опыт</div><div class="v">{{ kpi().exp }}</div></div>
-        <div class="rst"><div class="l">Образование</div><div class="v">{{ kpi().edu }}</div></div>
-      </div>
+      @if (extras().length) {
+        <div class="cpxreq" [class.open]="extraOpen()">
+          <button type="button" class="cpxreq-h" [attr.aria-expanded]="extraOpen()" (click)="extraOpen.set(!extraOpen())">
+            <app-icon name="chevSm" />Дополнительные требования
+          </button>
+          @if (extraOpen()) {
+            @for (f of extras(); track f.l) {
+              <div class="cpxreq-f"><span class="l">{{ f.l }}</span>{{ f.v }}</div>
+            }
+          }
+        </div>
+      }
 
       <div class="cpsect">
         <div class="cpsh">
@@ -155,6 +163,8 @@ export class CareerReq {
   protected readonly tone = CP_WAY_TONE;
   /** баннер закрыт в этой сессии; при смене сценария снова показывается */
   protected readonly bannerOff = signal(false);
+  /** карточка «Дополнительные требования» */
+  protected readonly extraOpen = signal(true);
   /** баннер только на грейде, который еще впереди, и только если факт не ниже требования */
   protected readonly showBanner = computed(() => !this.bannerOff() && this.s.developing() && !!this.s.nextGrade() && this.s.rows().length > 0 && this.s.rows().every((r) => r.status === 'Достигнут'));
   private readonly openedOn = signal<{ grade: string; comps: string[] }>({ grade: '', comps: [] });
@@ -162,7 +172,8 @@ export class CareerReq {
   private readonly applied = signal<Record<string, true>>({});
 
   protected readonly gradeReq = computed(() => CT_ROLE.grades.find((g) => g.grade === this.s.grade()));
-  protected readonly kpi = computed(() => CP_KPI[this.s.grade()] || { exp: '—', edu: '—' });
+  /** поля как в форме грейда: короткое значение, затем пояснение, если оно есть */
+  protected readonly extras = computed(() => extraReqs(CP_KPI[this.s.grade()], this.gradeReq()));
   /** раскрытые компетенции текущего грейда; смена грейда прячет чужие, открытие одной не закрывает другие */
   protected readonly opened = computed(() => (this.openedOn().grade === this.s.grade() ? this.openedOn().comps : []));
 
@@ -207,4 +218,14 @@ export class CareerReq {
     else this.nav.go('course', link.ev ? { crs: link.id, kind: 'trn' } : { crs: link.id });
   }
 
+}
+
+/** Опыт, пояснение к опыту, уровень образования, пояснение к образованию. Пустые не попадают в карточку */
+export function extraReqs(kpi: { exp: string; edu: string } | undefined, grade?: { exp: string; edu: string }): { l: string; v: string }[] {
+  const rows: { l: string; v: string }[] = [];
+  if (kpi?.exp && kpi.exp !== '—') rows.push({ l: 'Опыт', v: kpi.exp });
+  if (grade?.exp) rows.push({ l: 'Требования к опыту', v: grade.exp });
+  if (kpi?.edu && kpi.edu !== '—') rows.push({ l: 'Уровень образования', v: kpi.edu });
+  if (grade?.edu) rows.push({ l: 'Требования к образованию', v: grade.edu });
+  return rows;
 }

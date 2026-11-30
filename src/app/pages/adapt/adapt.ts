@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect, inject, signal } from '@angular/core';
 import { IprDemoStatus, IprStore } from '../../core/demo/ipr-store.service';
 import { DevPanelService, devValue } from '../../core/layout/dev-panel/dev-panel.service';
 import { NavService } from '../../core/navigation/nav.service';
@@ -44,9 +44,8 @@ const STATUSES: { value: IprDemoStatus; label: string }[] = [
 ];
 
 /**
- * План адаптации новичка.
- * «Мой кабинет → Аттестация → Адаптация» — вид сотрудника.
- * «Управление персоналом → Аттестация → Адаптации» — вид руководителя (маршрут adapt, hr).
+ * План адаптации сотрудника («Мой кабинет → Аттестация → Адаптация»).
+ * Реестр руководителя — отдельная страница adapt-hr.
  * Класс pg-ipr оставлен, чтобы карточки задач взяли уже готовые стили виджетов.
  */
 @Component({
@@ -139,8 +138,6 @@ const STATUSES: { value: IprDemoStatus; label: string }[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Adapt {
-  /** страница руководителя в «Управлении персоналом»; в кабинете сотрудника роли нет */
-  readonly hr = input(false);
   protected readonly s = inject(AdaptStore);
   private readonly nav = inject(NavService);
   private readonly toast = inject(ToastService);
@@ -172,7 +169,7 @@ export class Adapt {
   private readonly mgr = computed(() => shortFio(this.s.plan().mgr[0]));
 
   constructor() {
-    effect(() => this.s.arole.set(this.hr() ? 'mgr' : 'emp'));
+    this.s.arole.set('emp');
     effect((onCleanup) => {
       onCleanup(this.dev.register({ id: 'adaptStatus', label: 'Статус адаптации', options: STATUSES, value: devValue<IprDemoStatus>(() => this.s.demoStatus(), (v) => this.s.setDemo(v)) }));
     });
