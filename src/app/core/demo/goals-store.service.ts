@@ -60,7 +60,7 @@ export const goalResult = (g: ProtoGoal): number | null => (g.resF != null ? g.r
 export function goalPeople(g: ProtoGoal): GoalPerson[] {
   return g.ppl
     ? [{ ...g.ppl.exe, role: 'Исполнитель', w: null }, ...g.ppl.ev]
-    : [{ ...person(GOAL_ME), role: 'Исполнитель', w: null }, { ...person('Федорова Юлия Сергеевна'), role: 'Руководитель', w: 100 }];
+    : [{ ...person(GOAL_ME), role: 'Исполнитель', w: null }, { ...person('Федорова Юлия Сергеевна'), role: 'Заказчик', w: 100 }];
 }
 /** средняя буква с учетом весов (A=5 … E=1) */
 export function goalAvgLetter(arr: [string, number][]): string {

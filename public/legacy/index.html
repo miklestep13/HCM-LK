@@ -21605,7 +21605,7 @@ const GL_GTPL = [
 const GL_FORM = {};
 const GL_AUTHORS = ['Иванов Павел Сергеевич', 'Федорова Юлия Сергеевна', 'Смирнова Виктория Олеговна'];
 /* участники цели: роли оценивающих и команды (состав команд — из оргструктуры) */
-const GL_PROLES = ['Руководитель', 'Заказчик', 'Эксперт', 'Коллега'];
+const GL_PROLES = ['Заказчик'];
 const GL_TEAMS = [
   {n:'Управление кредитования', pos:'Департамент розничного бизнеса', cnt:6, avs:[8, 3, 7]},
   {n:'Кредитный комитет', pos:'Департамент розничного бизнеса', cnt:5, avs:[5, 4, 6]},
@@ -21858,7 +21858,7 @@ function glPplDraw(){
   const who = (p, i)=>i !== 'exe' ? '<button class="glpwsel" data-pick="' + i + '" aria-label="Заказчик">' +
       (p.n ? '<span class="fsv glpv">' + glAvs(p) + '<span class="cnm"><b title="' + p.n + '">' + p.n + '</b><small>' + sub(p) + '</small></span></span>' : '<span class="fsv ph">Выберите сотрудника или команду</span>') + GL_CHEV + '</button>'
     : '<span class="glpwho">' + glAvs(p) + '<span class="cnm"><b title="' + p.n + '">' + p.n + '</b><small>' + sub(p) + '</small></span></span>';
-  const GL_PROLES = ['Заказчик', 'Эксперт', 'Руководитель'];
+  const GL_PROLES = ['Заказчик'];
   const rsel = (p, i)=>'<span class="glprl"><i class="glpkdot" style="background:' + glPCol(i) + '"></i><button class="fsel glprs" data-prole="' + i + '" data-opts="' + GL_PROLES.join('|') + '"><span class="fsv">' + (p.role || 'Заказчик') + '</span>' + GL_CHEV + '</button></span>';
   const role = (p, i)=>'<span class="glpl">' + (i === 'exe' ? 'Исполнитель' : p.team ? 'Заказчик · команда' : 'Заказчик') + '</span>';
   const wt = (p, i)=>i === 'exe' ? '<span class="gr glpnw">—</span>' : '<div class="glpwt"><input class="fin glpwi" inputmode="numeric" aria-label="Вес, %" value="' + esc(p.w) + '"><span>%</span></div>';
@@ -22360,7 +22360,7 @@ function glSelfRowUpd(G){
   d.innerHTML = G.o ? shDay(new Date()) : '<span class="gr">—</span>';
   st.innerHTML = G.o ? '<span class="bdg ok">Проставлена</span>' : '<span class="bdg info">Ждет оценки</span>';
 }
-const GL_EVM = {'Исполнитель':'Самооценка', 'Руководитель':'Оценка руководителя', 'Заказчик':'Оценка заказчика', 'Эксперт':'Оценка эксперта', 'Коллега':'Оценка коллеги'};
+const GL_EVM = {'Исполнитель':'Самооценка', 'Заказчик':'Оценка заказчика'};
 /* 23.10.2026 · самооценка на оценке заказчиков — как «Итоги» в бланке аттестации: слева большая буква в цвете оценки,
    справа оценка, результат и комментарий; ниже, через разделитель, — документы */
 function glGvHero(h, A, F, lab, cmt){
