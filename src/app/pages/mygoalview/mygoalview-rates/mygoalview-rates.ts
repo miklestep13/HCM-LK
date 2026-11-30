@@ -62,7 +62,7 @@ import { MygoalviewState } from '../mygoalview.state';
                       ><span class="av" [class]="av(r.p.n, r.p.av)"></span><span class="cnm"><b>{{ r.p.n }}</b><small>{{ r.p.role || r.p.pos }}</small></span></span
                     >
                   } @else {
-                    <span class="gr">По фактическому результату</span>
+                    <span class="gr">{{ num() ? 'По фактическому результату' : '—' }}</span>
                   }
                 </td>
                 @if (txt()) {
@@ -227,8 +227,8 @@ export class MygoalviewRates {
       R.push({
         k: 'fin',
         kind: 'fin',
-        // у качественной и бинарной — оценка руководителя (человек); у количественной — по факту
-        p: mgrRow && me ? { ...me, role: 'Руководитель', w: null } : null,
+        // бинарная — строка руководителя с человеком; качественная — без дубля заказчика; количественная — по факту
+        p: this.bin() && me ? { ...me, role: 'Руководитель', w: null } : null,
         meth: mgrRow ? 'Оценка руководителя' : 'Итоговая оценка',
         A: finA,
         auto: auto && !!finA,
