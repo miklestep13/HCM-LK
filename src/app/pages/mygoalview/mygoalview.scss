@@ -1217,6 +1217,19 @@
   font: var(--q-font-ui-description-1);
   color: var(--t3);
 }
+.pg-mygoalview .gvrtbl td:last-child .acts {
+  display: inline-flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+.pg-mygoalview .gvrtbl .bdg.info {
+  background: var(--q-primary-50);
+  color: var(--q-primary-700);
+}
+.pg-mygoalview .gvrdf .gvstub {
+  font: var(--q-font-ui-body-2);
+  margin: 8px 0 0;
+}
 /* сайдбар оценки */
 .pg-mygoalview .gvrdf .gvrdh {
   padding-bottom: 16px;

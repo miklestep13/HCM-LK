@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect, inject, input, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect, inject, input, untracked } from '@angular/core';
 import { goalLetterCap } from '../../core/demo/goals-store.service';
 import { DevControl, DevPanelService, devValue } from '../../core/layout/dev-panel/dev-panel.service';
 import { NavService } from '../../core/navigation/nav.service';
@@ -10,21 +10,19 @@ import { ToastService } from '../../shared/ui/toast/toast.service';
 import { MygoalviewHead } from './mygoalview-head/mygoalview-head';
 import { MygoalviewMeas } from './mygoalview-meas/mygoalview-meas';
 import { MygoalviewPpl } from './mygoalview-ppl/mygoalview-ppl';
-import { MygoalviewEval } from './mygoalview-eval/mygoalview-eval';
 import { MygoalviewRates } from './mygoalview-rates/mygoalview-rates';
-import { MygoalviewSelf } from './mygoalview-self/mygoalview-self';
 import { MygoalviewState } from './mygoalview.state';
-
 
 /**
  * «Цели → Просмотр цели»: шапка цели и блоки по этапу карты.
- * Как форма цели, только просмотр: основные поля, «Показатель и критерии», «Участники»; в период оценки и после — оценки.
+ * Как форма цели, только просмотр: основные поля, «Показатель и критерии», «Участники»;
+ * в период оценки и после — блок «Оценка» (таблица как «Требуемые оценки» в бланке аттестации).
  * Из HR (?hr=1) — всегда руководитель, сотрудник в шапке, «Назад» к /goals.
  * Параметры адреса: gl — цель, mode=edit — открыта на оценку, hr=1 — вход из реестра HR.
  */
 @Component({
   selector: 'app-mygoalview',
-  imports: [PageHead, MygoalviewHead, MygoalviewPpl, MygoalviewMeas, MygoalviewRates, MygoalviewSelf, MygoalviewEval],
+  imports: [PageHead, MygoalviewHead, MygoalviewPpl, MygoalviewMeas, MygoalviewRates],
   template: `
     <app-page-head
       title="Просмотр цели"
@@ -45,44 +43,23 @@ import { MygoalviewState } from './mygoalview.state';
         @case ('self') {
           <div mygoalview-meas edit></div>
           <div mygoalview-ppl collapsed count></div>
-          @if (txt) {
-            <div mygoalview-rates></div>
+          <div mygoalview-rates></div>
+          @if (!txt) {
+            <div class="c ipisl">
+              <div class="ipff"><button class="btn pri" (click)="saveSelf()">Сохранить</button></div>
+            </div>
           }
-          <div mygoalview-self [title]="txt ? 'Ваша оценка' : 'Оценка'"></div>
-          <div class="c ipisl">
-            <div class="ipff"><button class="btn pri" (click)="saveSelf()">Сохранить</button></div>
-          </div>
         }
         @case ('cust') {
           <div mygoalview-meas></div>
           <div mygoalview-ppl collapsed count></div>
-          @if (txt) {
-            <div mygoalview-rates></div>
-            @if (myForm()) {
-              <div mygoalview-eval [form]="true" [list]="false"></div>
-            }
-          } @else {
-            <div mygoalview-eval [form]="myForm()"></div>
-          }
-          <div class="c ipisl">
-            <div class="ipff">
-              @if (myForm()) {
-                <button class="btn pri" (click)="saveCust()">Сохранить</button>
-              } @else {
-                <button class="btn raised" (click)="close()">Закрыть</button>
-              }
-            </div>
-          </div>
+          <div mygoalview-rates></div>
         }
         @default {
           <div mygoalview-meas></div>
           <div mygoalview-ppl [collapsed]="s.mode() === 'res'"></div>
           @if (s.mode() === 'res') {
-            @if (txt) {
-              <div mygoalview-rates></div>
-            } @else {
-              <div mygoalview-eval></div>
-            }
+            <div mygoalview-rates></div>
           }
         }
       }
@@ -108,9 +85,6 @@ export class Mygoalview {
   protected readonly canEdit = computed(() => ['draft', 'appr'].includes(this.s.stage()));
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
-  private readonly evalB = viewChild(MygoalviewEval);
-  /** своя оценка участника — у качественной цели, открытой на оценку */
-  protected readonly myForm = computed(() => this.s.edit() && this.s.F().kind === 'txt');
   private backPage(): string {
     return this.fromHr() ? 'goals' : 'mygoals';
   }
@@ -123,7 +97,8 @@ export class Mygoalview {
       });
     });
     effect(() => {
-      const id = this.gl(), m = this.mode();
+      const id = this.gl(),
+        m = this.mode();
       untracked(() => {
         this.s.id.set(id);
         this.s.edit.set(m === 'edit');
@@ -132,7 +107,8 @@ export class Mygoalview {
     });
     // демо-данные этапа (как на карте целей) и форма самооценки
     effect(() => {
-      const st = this.s.stage(), id = this.s.id();
+      const st = this.s.stage(),
+        id = this.s.id();
       untracked(() => {
         this.s.store.prepare(st);
         if (id) this.s.initSelf();
@@ -171,7 +147,10 @@ export class Mygoalview {
             { value: 'txt', label: 'Качественная' },
             { value: 'str', label: 'Бинарная' },
           ],
-          value: devValue<string>(() => this.s.F().kind, (v) => this.s.kind.set(v)),
+          value: devValue<string>(
+            () => this.s.F().kind,
+            (v) => this.s.kind.set(v),
+          ),
         }),
       );
     });
@@ -193,21 +172,20 @@ export class Mygoalview {
     this.toast.show('Цель удалена', 'Карта обновлена.');
     this.nav.go(this.backPage());
   }
-  protected close(): void {
-    this.nav.go(this.backPage());
-  }
 
+  /** количественная / бинарная самооценка: факт из «Показателя», оценка — автоматически; комментарий — позже в сайдбаре */
   protected saveSelf(): void {
-    const g = this.s.goal()!, F = this.s.F(), G = this.s.self(), num = F.kind === 'num', bin = F.kind === 'str';
+    const g = this.s.goal()!,
+      F = this.s.F(),
+      G = this.s.self(),
+      num = F.kind === 'num',
+      bin = F.kind === 'str';
     if (num && G.fact == null) return this.s.selfErr.set('Укажите фактический результат числом — оценка рассчитается автоматически.');
     if (!G.o) return this.s.selfErr.set(bin ? 'Выберите «Выполнено» или «Не выполнено».' : 'Выберите оценку от A до E.');
     if (attachBusy(this.s.selfDocs())) return this.toast.show('Документы загружаются', 'Дождитесь окончания загрузки файлов.');
     const self = { o: G.o, n: G.n, fact: num ? G.fact : null, cm: (G.cm || '').trim(), docs: this.s.selfDocs().filter((f) => f.st !== 'load') as never };
-    this.s.store.update(g.id, num || bin ? { self, fin: { o: G.o, n: bin ? G.n : goalLetterCap(G.o) } } : { self });
+    this.s.store.update(g.id, { self, fin: { o: G.o, n: bin ? G.n : goalLetterCap(G.o) } });
     this.nav.go(this.backPage());
     this.toast.show('Самооценка сохранена', '«' + g.t + '» — ' + G.o + ', ' + (bin ? G.n.toLowerCase() : goalLetterCap(G.o).toLowerCase()) + '.');
-  }
-  protected saveCust(): void {
-    if (this.evalB()?.save()) this.nav.go(this.backPage());
   }
 }
