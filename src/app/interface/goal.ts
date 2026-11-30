@@ -67,7 +67,7 @@ export interface GoalPerson {
   n: string;
   pos: string;
   av: number;
-  /** Исполнитель | Руководитель | Заказчик | Эксперт | Коллега */
+  /** Исполнитель | Заказчик */
   role?: string;
   /** вес оценки участника, % */
   w?: number | string | null;

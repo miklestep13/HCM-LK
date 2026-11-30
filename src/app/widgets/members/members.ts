@@ -126,8 +126,9 @@ export class Members {
   /** заполненные строки текущей страницы (для «1–10 из N») */
   protected readonly pageRows = computed(() => (this.ps() ? this.filled().slice(this.pageFrom(), this.pageFrom() + this.ps()) : this.filled()));
   protected readonly paged = computed(() => (!this.ps() ? this.tableRows() : this.toolbar() ? [...this.drafts(), ...this.pageRows()] : [...this.pageRows(), ...this.drafts()]));
+  /** жёсткая сетка: участник тянется, роль/вес/действия — фиксированные доли (одна сетка на все строки через subgrid) */
   protected readonly cols = computed(() =>
-    ['minmax(260px,480px)', this.has('role') ? '200px' : '', this.has('w') ? '112px' : '', this.edit() !== 'none' ? '1fr' : ''].filter(Boolean).join(' '),
+    ['minmax(0,1fr)', this.has('role') ? '160px' : '', this.has('w') ? '112px' : '', this.edit() !== 'none' ? '40px' : ''].filter(Boolean).join(' '),
   );
 
   protected dotOf(m: Member, i: number): string | null {

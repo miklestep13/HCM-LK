@@ -89,7 +89,7 @@ export class MygoalnewState {
     this.cu.set(EF?.cu || '%');
     this.exe.set(ed?.ppl ? { ...ed.ppl.exe } : { ...person(GOAL_ME), from: MAP_PERIOD.from, to: MAP_PERIOD.to });
     this.ppl.set(
-      ed?.ppl ? ed.ppl.ev.map((p) => ({ ...p })) : [{ ...person('Федорова Юлия Сергеевна'), role: 'Руководитель', w: 100, from: MAP_PERIOD.from, to: MAP_PERIOD.to }],
+      ed?.ppl ? ed.ppl.ev.map((p) => ({ ...p })) : [{ ...person('Федорова Юлия Сергеевна'), role: 'Заказчик', w: 100, from: MAP_PERIOD.from, to: MAP_PERIOD.to }],
     );
     this.err.set('');
   }

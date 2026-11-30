@@ -177,7 +177,11 @@
     @if (dot()) {
       <i class="mbdot" [style.background]="dotOf(m, i)"></i>
     }
-    <app-select class="mbrs" [options]="roles()" [value]="m.role || plainRole() || roles()[0]" (valueChange)="patch(i, { role: $event })" />
+    @if (roles().length > 1) {
+      <app-select class="mbrs" [options]="roles()" [value]="m.role || plainRole() || roles()[0]" (valueChange)="patch(i, { role: $event })" />
+    } @else {
+      {{ m.role || plainRole() || roles()[0] }}
+    }
   </span>
 </ng-template>
 <ng-template #wt let-m="m" let-i="i">
@@ -234,7 +238,7 @@
         <app-emp-pick placeholder="Начните вводить ФИО" [people]="free()" [(value)]="dNames" />
       </app-field>
     }
-    @if (has('role')) {
+    @if (has('role') && roles().length > 1) {
       <app-field label="Роль" required [filled]="!!dRole()">
         <app-select [options]="roles()" [(value)]="dRole" />
       </app-field>
