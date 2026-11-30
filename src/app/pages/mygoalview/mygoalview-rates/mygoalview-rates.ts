@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, signal } from '@angular/core';
 import { goalMyEvaluator, goalNum, goalPeople, goalUnit } from '../../../core/demo/goals-store.service';
 import { GOAL_EVM } from '../../../data/goals.data';
 import { avCls } from '../../../data/people.data';
@@ -162,7 +162,6 @@ export class MygoalviewRates {
   protected readonly fmt = goalNum;
   protected readonly opened = signal(new Set<string>());
   protected readonly rate = signal<GoalRateRow | null>(null);
-  private openedEdit = false;
 
   protected readonly txt = computed(() => this.s.F().kind === 'txt');
   protected readonly num = computed(() => this.s.F().kind === 'num');
@@ -239,22 +238,6 @@ export class MygoalviewRates {
     }
     return R;
   });
-
-  constructor() {
-    // mode=edit с карты целей — сразу открыть сайдбар своей / доступной оценки
-    effect(() => {
-      const edit = this.s.edit(),
-        rows = this.rows();
-      untracked(() => {
-        if (!edit || this.openedEdit || this.rate()) return;
-        const row = rows.find((r) => r.canAct && r.st === 'todo') || rows.find((r) => r.canAct);
-        if (row) {
-          this.openedEdit = true;
-          this.rate.set(row);
-        }
-      });
-    });
-  }
 
   protected okDocs(A: GoalMark): AttachFile[] {
     return (A.docs || []).filter((f) => f.st !== 'load') as AttachFile[];
