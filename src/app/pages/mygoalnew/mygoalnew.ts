@@ -14,7 +14,8 @@ import { MygoalnewState } from './mygoalnew.state';
 
 /**
  * «Цели → Добавление / Редактирование цели»: основные поля, измерение и шкала, участники; сохранение — с проверкой,
- * сплит-кнопка — «Сохранить и добавить цель в шаблон». Параметры адреса: edit — цель, lvl — уровень новой цели.
+ * внизу — «Отмена» и сплит-кнопка «Сохранить» («Сохранить и добавить цель в шаблон»).
+ * Параметры адреса: edit — цель, lvl — уровень новой цели.
  * Вид участников и источник цели (из карты / без карты) — в dev-панели.
  */
 @Component({
@@ -28,6 +29,7 @@ import { MygoalnewState } from './mygoalnew.state';
     <div class="pqerr" [class.hidden]="!s.err()" #err>{{ s.err() }}</div>
     <div class="c ipisl">
       <div class="ipff">
+        <button class="btn raised" type="button" (click)="cancel()">Отмена</button>
         <span class="kbsplit"
           ><button class="btn pri" (click)="save(false)">Сохранить</button
           ><button class="btn pri kbsplm" title="Другие действия" aria-label="Другие действия" (click)="toggle($event)"><app-icon name="chev16" /></button
@@ -93,6 +95,10 @@ export class Mygoalnew implements OnDestroy {
     e.stopPropagation();
     const b = e.currentTarget as HTMLElement;
     this.menu.set(this.menu() === b ? null : b);
+  }
+  /** «Отмена» — назад к карте целей без сохранения */
+  protected cancel(): void {
+    this.nav.go('mygoals');
   }
   protected applyTpl(t: GoalTemplate): void {
     this.s.applyTemplate(t);
