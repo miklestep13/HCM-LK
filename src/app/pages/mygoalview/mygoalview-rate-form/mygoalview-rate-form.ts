@@ -19,7 +19,15 @@ import { MygoalviewState } from '../mygoalview.state';
   selector: 'app-mygoalview-rate-form',
   imports: [Drawer, Field, Icon, Attach],
   template: `
-    <app-drawer [title]="row().meth" panel="gvrdf" [open]="true" (openChange)="onOpen($event)" (ok)="save()" (cancel)="closed.emit()">
+    <app-drawer
+      [title]="row().meth"
+      panel="gvrdf"
+      cancelLabel="Отмена"
+      [open]="true"
+      (openChange)="onOpen($event)"
+      (ok)="save()"
+      (cancel)="closed.emit()"
+    >
       <div class="iprun">
         <div class="afrs afrsh" [class.cold]="cold()">
           <button class="actb glsrcol" [title]="cold() ? 'Развернуть' : 'Свернуть'" [attr.aria-label]="cold() ? 'Развернуть' : 'Свернуть'" (click)="cold.set(!cold())">
