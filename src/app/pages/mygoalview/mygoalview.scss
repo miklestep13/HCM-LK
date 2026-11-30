@@ -1226,28 +1226,77 @@
   background: var(--q-primary-50);
   color: var(--q-primary-700);
 }
-.pg-mygoalview .gvrdf .gvstub {
-  font: var(--q-font-ui-body-2);
-  margin: 8px 0 0;
+/* сайдбар оценки — как бланк аттестации (attncard-rate-form) */
+.pg-mygoalview .iprun {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
-/* сайдбар оценки */
-.pg-mygoalview .gvrdf .gvrdh {
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--q-content-border-secondary);
+.pg-mygoalview .iprun .afrv {
+  margin: 0;
 }
-.pg-mygoalview .gvrdf .gvrauto {
-  font: var(--q-font-ui-body-2);
-  color: var(--t1);
+.pg-mygoalview .iprun .afrv + .ipfrm {
+  margin-top: 8px;
+}
+.pg-mygoalview .iprun .afrv .clbseg {
+  margin-top: 6px;
+}
+.pg-mygoalview .iprun > .afrv:has(.clbseg) {
+  margin-top: -2px;
+}
+.pg-mygoalview .drwb .frm.ipfrm {
+  grid-template-columns: 1fr;
+}
+.pg-mygoalview .drw.ipw.glsrw {
+  width: 760px;
+}
+.pg-mygoalview .drw .afrs {
+  font: var(--q-font-ui-headline-3);
+  color: var(--q-content-text);
+  margin: 12px 0 -4px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
-.pg-mygoalview .gvrdf .gvrsh {
-  font: var(--q-font-ui-headline-4);
-  color: var(--t1);
+.pg-mygoalview .iprun > .afrs:first-child {
+  margin-top: 0;
 }
-.pg-mygoalview .gvrdf .fld > .seg.gvrseg {
-  margin-top: 22px;
+.pg-mygoalview .afrs .glsrcol {
+  margin-left: -8px;
+  width: 28px;
+  height: 28px;
+}
+.pg-mygoalview .afrs .glsrcol svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 150ms;
+}
+.pg-mygoalview .afrs.cold .glsrcol svg {
+  transform: rotate(-90deg);
+}
+.pg-mygoalview .glsrsc .tbl td,
+.pg-mygoalview .glsrsc .tbl th {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.pg-mygoalview .glsrsc tr.on td {
+  background: var(--q-primary-50);
+}
+.pg-mygoalview .glsrsc .clbg {
+  width: 24px;
+  height: 24px;
+}
+.pg-mygoalview .glsrw .glsct {
+  margin-top: -14px;
+}
+.pg-mygoalview .afrst {
+  margin-top: 0;
+}
+.pg-mygoalview .afrst .tw {
+  padding: 0;
+}
+.pg-mygoalview .afrst thead th {
+  padding-top: 0;
 }
 /* «Ваша оценка» без списка оценок (качественная цель: список — в таблице выше) — без верхнего отступа */
 .pg-mygoalview .glacl.hidden + .glmyf {
