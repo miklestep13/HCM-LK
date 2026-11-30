@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, signal } from '@angular/core';
 import { goalMyEvaluator, goalNum, goalPeople, goalUnit } from '../../../core/demo/goals-store.service';
-import { GOAL_EVM } from '../../../data/goals.data';
+import { GOAL_EVM, GOAL_PEOPLE, MAP_ME } from '../../../data/goals.data';
 import { avCls } from '../../../data/people.data';
 import { AttachFile } from '../../../interface/attach';
-import { GoalMark } from '../../../interface/goal';
+import { GoalMark, GoalPerson } from '../../../interface/goal';
 import { AttachPreviewService } from '../../../shared/ui/attach/attach-preview.service';
 import { attachKind, attachSize } from '../../../shared/ui/attach/attach.utils';
 import { Icon } from '../../../shared/ui/icon/icon';
@@ -173,6 +173,14 @@ export class MygoalviewRates {
   private readonly mgr = computed(() => this.s.demo.goalRole() === 'mgr');
   private readonly evs = computed(() => goalPeople(this.s.goal()!).filter((p) => p.role !== 'Исполнитель'));
   private readonly me = computed(() => goalMyEvaluator(this.evs()));
+  /** руководитель сотрудника (оценивающий в строке «Оценка руководителя») */
+  private readonly boss = computed<GoalPerson>(() => {
+    const n = MAP_ME.mgr;
+    const fromPool = GOAL_PEOPLE.find((p) => p.n === n);
+    const fromGoal = this.evs().find((p) => p.n === n) || this.me();
+    const base = fromPool || fromGoal || { n, pos: 'Руководитель', av: 5 };
+    return { ...base, role: 'Руководитель', w: null };
+  });
 
   /** строки таблицы по типу измерения и этапу */
   protected readonly rows = computed<GoalRateRow[]>(() => {
@@ -226,13 +234,12 @@ export class MygoalviewRates {
       R.push({
         k: 'fin',
         kind: 'fin',
-        // бинарная — строка руководителя с человеком; качественная — без дубля заказчика; количественная — по факту
-        p: this.bin() && me ? { ...me, role: 'Руководитель', w: null } : null,
+        // качественная и бинарная — руководитель; количественная — по факту без человека
+        p: mgrRow ? this.boss() : null,
         meth: mgrRow ? 'Оценка руководителя' : 'Итоговая оценка',
         A: finA,
         auto: auto && !!finA,
         st: finA ? 'done' : 'wait',
-        // колич/бинарная — заглушка сайдбара; у качественной кнопок на этой строке нет
         canAct: !txt && (st === 'self' || (mgr && (st === 'cust' || st === 'fin'))),
       });
     }
