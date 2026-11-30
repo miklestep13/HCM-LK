@@ -738,11 +738,19 @@
   min-height: 0px;
   height: var(--glsegh,40px);
 }
-/* подпись «Итоговая оценка» → грейд: 6px как у .glvkv .l, без пустоты от height:40 / min-height:52 */
+/* «Итоговая оценка»: грейд без min-height 40/52; пустой плейсхолдер — сразу .gr, без .glsrg */
 :where(.pg-mygoalview) .glvkv > .glsrg,
+:where(.pg-mygoalview) .glvkv > .glsrg.glrauto,
 :where(.pg-mygoalview) .glsrf.glsrb .glvkv > .glsrg {
   min-height: 0;
   height: auto;
+}
+:where(.pg-mygoalview) .glvkv.glrfin > .l {
+  margin-bottom: 4px; /* как ohSub / соседние подписи формы */
+}
+:where(.pg-mygoalview) .glvkv > .gr {
+  display: block;
+  font: var(--q-font-ui-body-2);
 }
 :where(.pg-mygoalview) .glbtbl .tbl td {
   vertical-align: middle;

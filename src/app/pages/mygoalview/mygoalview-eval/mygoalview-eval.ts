@@ -101,13 +101,11 @@ interface Row {
               </div>
               <div class="glvkv glrfin">
                 <span class="l">Итоговая оценка</span>
-                <div class="glsrg">
-                  @if (my().o) {
-                    <span class="clbg" [class]="'g' + my().o">{{ my().o }}</span>{{ cap(my().o) }}
-                  } @else {
-                    <span class="gr">Оценка появится после выбора</span>
-                  }
-                </div>
+                @if (my().o) {
+                  <div class="glsrg"><span class="clbg" [class]="'g' + my().o">{{ my().o }}</span>{{ cap(my().o) }}</div>
+                } @else {
+                  <span class="gr">Оценка появится после выбора</span>
+                }
               </div>
             </div>
             <div class="frm glf glvcm">

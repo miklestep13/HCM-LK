@@ -28,13 +28,11 @@ import { MygoalviewState } from '../mygoalview.state';
         <!-- бинарная: результат выбирается в «Показателе и критериях», здесь — итоговая оценка по нему -->
         <div class="glvkv glrfin">
           <span class="l">Итоговая оценка</span>
-          <span class="glsrg glrauto">
-            @if (S.o) {
-              <span class="clbg" [class]="'g' + S.o">{{ S.o }}</span>{{ cap(S.o) }}
-            } @else {
-              <span class="gr">Оценка появится после выбора результата</span>
-            }
-          </span>
+          @if (S.o) {
+            <span class="glsrg glrauto"><span class="clbg" [class]="'g' + S.o">{{ S.o }}</span>{{ cap(S.o) }}</span>
+          } @else {
+            <span class="gr">Оценка появится после выбора результата</span>
+          }
         </div>
       } @else if (s.F().kind === 'txt') {
         <div class="glsrf glsrb">
@@ -47,13 +45,11 @@ import { MygoalviewState } from '../mygoalview.state';
           </div>
           <div class="glvkv glrfin">
             <span class="l">Итоговая оценка</span>
-            <div class="glsrg">
-              @if (S.o) {
-                <span class="clbg" [class]="'g' + S.o">{{ S.o }}</span>{{ cap(S.o) }}
-              } @else {
-                <span class="gr">Оценка появится после выбора</span>
-              }
-            </div>
+            @if (S.o) {
+              <div class="glsrg"><span class="clbg" [class]="'g' + S.o">{{ S.o }}</span>{{ cap(S.o) }}</div>
+            } @else {
+              <span class="gr">Оценка появится после выбора</span>
+            }
           </div>
         </div>
       }
