@@ -264,6 +264,7 @@
 }
 :where(.pg-mygoalview) .glvsc .tbl {
   width: 100%;
+  table-layout: fixed;
 }
 :where(.pg-mygoalview) .glsct {
   margin-top: 18px;
@@ -273,6 +274,20 @@
 }
 :where(.pg-mygoalview) .glsct .tbl td {
   vertical-align: middle;
+}
+/* A–E: шире «Значение», больше зазор до «Описание», выше строки */
+:where(.pg-mygoalview) .glsct .tbl :is(th, td):first-child {
+  width: 128px;
+  min-width: 128px;
+  padding-right: 28px;
+}
+:where(.pg-mygoalview) .glsct .tbl th {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+:where(.pg-mygoalview) .glsct .tbl td {
+  padding-top: 20px;
+  padding-bottom: 20px;
 }
 :where(.pg-mygoalview) .c.ipisl {
   padding: 16px 24px;

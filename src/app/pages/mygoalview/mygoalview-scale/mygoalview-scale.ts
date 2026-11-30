@@ -11,7 +11,7 @@ import { MygoalviewState } from '../mygoalview.state';
       <table class="tbl">
         <thead>
           <tr>
-            <th style="width: 90px">Значение</th>
+            <th style="width: 128px">Значение</th>
             <th>Описание</th>
             <th [style.width]="num() ? '220px' : '55%'">Критерий достижения</th>
           </tr>

@@ -48,7 +48,7 @@ import { goalStatusOf } from '../../../interface/goal';
             <div class="tw">
               <table class="tbl">
                 <thead>
-                  <tr><th style="width: 96px">Значение</th><th style="width: 280px">Описание</th><th>Критерий достижения</th></tr>
+                  <tr><th style="width: 128px">Значение</th><th style="width: 280px">Описание</th><th>Критерий достижения</th></tr>
                 </thead>
                 <tbody>
                   @for (r of s.rows(); track r[1]; let i = $index) {
@@ -75,7 +75,7 @@ import { goalStatusOf } from '../../../interface/goal';
             <div class="tw">
               <table class="tbl">
                 <thead>
-                  <tr><th style="width: 96px">Значение</th><th style="width: 280px">Описание</th><th>Критерий достижения</th></tr>
+                  <tr><th style="width: 128px">Значение</th><th style="width: 280px">Описание</th><th>Критерий достижения</th></tr>
                 </thead>
                 <tbody>
                   @for (b of bin; track b[1]) {
@@ -92,7 +92,7 @@ import { goalStatusOf } from '../../../interface/goal';
               <table class="tbl">
                 <thead>
                   <tr>
-                    <th style="width: 96px">Значение</th>
+                    <th style="width: 128px">Значение</th>
                     <th>Описание</th>
                     <th style="width: 340px">
                       <span class="glcuh"

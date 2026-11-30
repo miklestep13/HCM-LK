@@ -270,6 +270,23 @@
 :where(.pg-mygoalnew) .glsct .tbl td {
   vertical-align: middle;
 }
+/* A–E: шире «Значение», больше зазор до «Описание», выше строки */
+:where(.pg-mygoalnew) .glsct .tbl {
+  table-layout: fixed;
+}
+:where(.pg-mygoalnew) .glsct .tbl :is(th, td):first-child {
+  width: 128px;
+  min-width: 128px;
+  padding-right: 28px;
+}
+:where(.pg-mygoalnew) .glsct .tbl th {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+:where(.pg-mygoalnew) .glsct .tbl td {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
 :where(.pg-mygoalnew) .glsct .fin.glscv {
   height: 36px;
   max-width: 180px;
