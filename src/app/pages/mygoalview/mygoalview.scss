@@ -1247,9 +1247,7 @@
 .pg-mygoalview .drwb .frm.ipfrm {
   grid-template-columns: 1fr;
 }
-.pg-mygoalview .drw.ipw.glsrw {
-  width: 760px;
-}
+/* сайдбар оценки — обычная ширина drawer (440), не 760 как шкала в бланке */
 .pg-mygoalview .drw .afrs {
   font: var(--q-font-ui-headline-3);
   color: var(--q-content-text);
