@@ -1,9 +1,7 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect, inject, input, untracked } from '@angular/core';
-import { goalLetterCap } from '../../core/demo/goals-store.service';
 import { DevControl, DevPanelService, devValue } from '../../core/layout/dev-panel/dev-panel.service';
 import { NavService } from '../../core/navigation/nav.service';
 import { GOAL_STAGES } from '../../interface/goal';
-import { attachBusy } from '../../shared/ui/attach/attach';
 import { ConfirmService } from '../../shared/ui/confirm/confirm.service';
 import { PageHead } from '../../shared/ui/page-head/page-head';
 import { ToastService } from '../../shared/ui/toast/toast.service';
@@ -38,17 +36,11 @@ import { MygoalviewState } from './mygoalview.state';
     </app-page-head>
     @if (s.goal(); as g) {
       <div mygoalview-head [showEmp]="fromHr() || s.demo.goalRole() === 'mgr'" (open)="openGoal($event)"></div>
-      @let txt = s.F().kind === 'txt';
       @switch (s.mode()) {
         @case ('self') {
-          <div mygoalview-meas edit></div>
+          <div mygoalview-meas></div>
           <div mygoalview-ppl collapsed></div>
           <div mygoalview-rates></div>
-          @if (!txt) {
-            <div class="c ipisl">
-              <div class="ipff"><button class="btn pri" (click)="saveSelf()">Сохранить</button></div>
-            </div>
-          }
         }
         @case ('cust') {
           <div mygoalview-meas></div>
@@ -171,21 +163,5 @@ export class Mygoalview {
     this.s.store.remove(g.id);
     this.toast.show('Цель удалена', 'Карта обновлена.');
     this.nav.go(this.backPage());
-  }
-
-  /** количественная / бинарная самооценка: факт из «Показателя», оценка — автоматически; комментарий — позже в сайдбаре */
-  protected saveSelf(): void {
-    const g = this.s.goal()!,
-      F = this.s.F(),
-      G = this.s.self(),
-      num = F.kind === 'num',
-      bin = F.kind === 'str';
-    if (num && G.fact == null) return this.s.selfErr.set('Укажите фактический результат числом — оценка рассчитается автоматически.');
-    if (!G.o) return this.s.selfErr.set(bin ? 'Выберите «Выполнено» или «Не выполнено».' : 'Выберите оценку от A до E.');
-    if (attachBusy(this.s.selfDocs())) return this.toast.show('Документы загружаются', 'Дождитесь окончания загрузки файлов.');
-    const self = { o: G.o, n: G.n, fact: num ? G.fact : null, cm: (G.cm || '').trim(), docs: this.s.selfDocs().filter((f) => f.st !== 'load') as never };
-    this.s.store.update(g.id, { self, fin: { o: G.o, n: bin ? G.n : goalLetterCap(G.o) } });
-    this.nav.go(this.backPage());
-    this.toast.show('Самооценка сохранена', '«' + g.t + '» — ' + G.o + ', ' + (bin ? G.n.toLowerCase() : goalLetterCap(G.o).toLowerCase()) + '.');
   }
 }
