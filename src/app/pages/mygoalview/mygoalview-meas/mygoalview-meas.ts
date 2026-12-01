@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { goalNum, goalUnit } from '../../../core/demo/goals-store.service';
 import { GOAL_BIN, GOAL_KINDS } from '../../../data/goals.data';
+import { goalStatusOf } from '../../../interface/goal';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { MygoalviewState } from '../mygoalview.state';
 import { MygoalviewScale } from '../mygoalview-scale/mygoalview-scale';
@@ -8,6 +9,7 @@ import { MygoalviewScale } from '../mygoalview-scale/mygoalview-scale';
 /**
  * «Показатель и критерии»: тип и единица, плановый результат (количественная), шкала оценки.
  * Факт / результат бинарной и оценка — в сайдбаре блока «Оценка».
+ * На «Периоде оценки» и «Завершена» — свёрнут по умолчанию.
  */
 @Component({
   selector: '[mygoalview-meas]',
@@ -73,4 +75,12 @@ export class MygoalviewMeas {
     const p = F.plan != null && F.plan !== '' ? F.plan : k && k.g !== '' && k.g != null ? k.g : '';
     return p !== '' ? goalNum(+p) + this.us() : '—';
   });
+
+  constructor() {
+    // «Период оценки» (eval) и «Завершена» (fin) — блок свёрнут
+    effect(() => {
+      const st = goalStatusOf(this.s.stage());
+      this.cold.set(st === 'eval' || st === 'fin');
+    });
+  }
 }

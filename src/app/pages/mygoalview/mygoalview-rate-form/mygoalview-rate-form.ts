@@ -12,15 +12,16 @@ import { GoalRateRow } from '../goal-rate-row';
 import { MygoalviewState } from '../mygoalview.state';
 
 /**
- * Сайдбар «Оценить» на цели — три состояния по типу измерения:
+ * Сайдбар оценки на цели — три состояния по типу измерения:
  * качественная — шкала + A–E; количественная — факт → итоговая; бинарная — Выполнено/Не выполнено → итоговая.
+ * Заголовок: «Добавление оценки» / «Редактирование оценки» (не способ из таблицы).
  */
 @Component({
   selector: 'app-mygoalview-rate-form',
   imports: [Drawer, Field, Icon, Attach],
   template: `
     <app-drawer
-      [title]="row().meth"
+      [title]="title()"
       panel="gvrdf"
       cancelLabel="Отмена"
       [open]="true"
@@ -143,6 +144,8 @@ export class MygoalviewRateForm implements OnInit {
   protected readonly bin = computed(() => this.kind() === 'str');
   protected readonly txt = computed(() => this.kind() === 'txt');
   protected readonly u = computed(() => goalUnit(this.s.F().u));
+  /** добавление vs правка уже проставленной оценки */
+  protected readonly title = computed(() => (this.row().A?.o ? 'Редактирование оценки' : 'Добавление оценки'));
   /** строки шкалы цели: [описание, буква] */
   protected readonly scale = computed<[string, string][]>(() => {
     const F = this.s.F();
