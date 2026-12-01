@@ -203,6 +203,60 @@
   flex-direction: column;
   gap: 20px;
 }
+/* метастрока: тип · уровень · группа · период — серым, как ohSub */
+:where(.pg-mygoalview) .glvmeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0;
+  row-gap: 4px;
+  font: var(--q-font-ui-body-2);
+  color: var(--t3);
+}
+:where(.pg-mygoalview) .glvmeta > span + span::before {
+  content: ' · ';
+  color: var(--t3);
+}
+/* 4 серые плашки KPI (как .q-ohead .ohk) */
+:where(.pg-mygoalview) .glvkpi {
+  display: flex;
+  gap: 12px;
+}
+:where(.pg-mygoalview) .glvk {
+  flex: 1 1 0;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--s1);
+}
+:where(.pg-mygoalview) .glvk > .l {
+  font: var(--q-font-ui-description-1);
+  color: var(--t3);
+}
+:where(.pg-mygoalview) .glvk > b {
+  font: var(--q-font-ui-headline-3);
+  color: var(--t1);
+}
+:where(.pg-mygoalview) .glvk > .glsv {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--q-font-ui-headline-3);
+  color: var(--t1);
+  min-height: 0;
+}
+@media (max-width: 900px) {
+  :where(.pg-mygoalview) .glvkpi {
+    flex-wrap: wrap;
+  }
+  :where(.pg-mygoalview) .glvk {
+    flex: 1 1 calc(50% - 12px);
+    min-width: 160px;
+  }
+}
 :where(.pg-mygoalview) .glvkv {
   font: var(--q-font-ui-body-2);
   color: var(--t1);
