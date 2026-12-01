@@ -76,7 +76,7 @@ import { MygoalviewState } from '../mygoalview.state';
             @if (o()) {
               <div class="glsrg glrauto"><span class="clbg" [class]="'g' + o()">{{ o() }}</span>{{ n() || cap(o()) }}</div>
             } @else {
-              <span class="gr">Оценка появится по фактическому результату</span>
+              <span class="gr">—</span>
             }
           </div>
         } @else if (bin()) {
@@ -94,7 +94,7 @@ import { MygoalviewState } from '../mygoalview.state';
             @if (o()) {
               <div class="glsrg glrauto"><span class="clbg" [class]="'g' + o()">{{ o() }}</span>{{ n() || cap(o()) }}</div>
             } @else {
-              <span class="gr">Оценка появится после выбора результата</span>
+              <span class="gr">—</span>
             }
           </div>
         } @else {
