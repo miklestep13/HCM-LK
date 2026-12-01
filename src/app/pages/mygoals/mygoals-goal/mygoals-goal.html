@@ -46,15 +46,16 @@
           <span class="glsno">—</span>
         }
       </div>
+      <!-- на тех же этапах, что самооценка: пусто — прочерк, поле не прячем -->
+      <div class="iprd glsoon">
+        <span class="l">Итоговая оценка</span>
+        @if (g.fin; as A) {
+          <span class="glsv"><span class="clbg" [class]="'g' + A.o">{{ A.o }}</span></span>
+        } @else {
+          <span class="glsno">—</span>
+        }
+      </div>
     }
-    <div class="iprd glsoon" [class.hidden]="!showFin()">
-      <span class="l">Итоговая оценка</span>
-      @if (g.fin; as A) {
-        <span class="glsv"><span class="clbg" [class]="'g' + A.o">{{ A.o }}</span></span>
-      } @else {
-        <span class="glsno">—</span>
-      }
-    </div>
   </div>
   <div class="glmeta">
     <span class="glmi" appTip="Тип"

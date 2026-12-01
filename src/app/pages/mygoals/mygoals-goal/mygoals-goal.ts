@@ -69,8 +69,8 @@ export class MygoalsGoal {
   /** самооценка видна с этапа самооценки */
   /** «Заведение целей» (черновик или на утверждении) — фактического результата еще нет */
   protected readonly draft = computed(() => goalStatusOf(this.s.stage()) === 'draft');
+  /** самооценка и итоговая — с этапа самооценки (пустое значение — «—», поля не прячем) */
   protected readonly showSelf = computed(() => ['self', 'cust', 'fin'].includes(this.s.stage()));
-  protected readonly showFin = computed(() => ['cust', 'fin'].includes(this.s.stage()));
   /** кнопка оценки: самооценка, на оценке заказчиков — только у качественной */
   protected readonly canRate = computed(() => {
     const st = this.s.stage();
