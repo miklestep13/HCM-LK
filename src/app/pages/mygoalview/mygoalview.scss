@@ -1296,6 +1296,51 @@
 .pg-mygoalview .afrst thead th {
   padding-top: 0;
 }
+/* сайдбар оценки: факт / бинарный результат / итоговая */
+.pg-mygoalview .gvrdf .glrfact {
+  margin: 0;
+}
+.pg-mygoalview .gvrdf .glrfact .fld {
+  margin: 0;
+  width: 100%;
+}
+.pg-mygoalview .gvrdf .glvkv.glrfin {
+  margin: 0;
+}
+.pg-mygoalview .gvrdf .glvkv.glrfin > .l {
+  display: block;
+  margin-bottom: 4px;
+  font: var(--q-font-ui-body-2);
+  color: var(--t2);
+}
+.pg-mygoalview .gvrdf .glvkv.glrfin > .gr {
+  display: block;
+  font: var(--q-font-ui-body-2);
+}
+.pg-mygoalview .gvrdf .glsrg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--q-font-ui-body-2);
+  color: var(--q-content-text);
+  min-height: 0;
+  height: auto;
+}
+.pg-mygoalview .gvrdf .seg.glbseg {
+  display: flex;
+  width: 100%;
+}
+.pg-mygoalview .gvrdf .seg.glbseg > span {
+  flex: 1 1 0%;
+  text-align: center;
+  white-space: nowrap;
+  font: var(--q-font-ui-body-2);
+  width: auto;
+  padding: 8px 12px;
+}
+.pg-mygoalview .gvrdf .glpfu .fin {
+  text-align: left;
+}
 /* «Ваша оценка» без списка оценок (качественная цель: список — в таблице выше) — без верхнего отступа */
 .pg-mygoalview .glacl.hidden + .glmyf {
   margin-top: 0;

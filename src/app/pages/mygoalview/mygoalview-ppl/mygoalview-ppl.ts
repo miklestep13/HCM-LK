@@ -14,7 +14,8 @@ import { MygoalviewState } from '../mygoalview.state';
   template: `
     <div class="ch">
       <button class="actb ipcol" [title]="cold() ? 'Развернуть' : 'Свернуть'" (click)="cold.set(!cold())"><app-icon name="chevSm" /></button>
-      <h3>Участники ({{ list().length }})</h3>
+      <h3>Участники</h3>
+      <span class="chip">{{ list().length }}</span>
     </div>
     <div class="cb">
       <app-members view="table" [fields]="fields" [people]="list()" [sub]="sub" />

@@ -16,7 +16,8 @@ import { MygoalnewState } from '../mygoalnew.state';
   imports: [Members],
   template: `
     <div class="ch">
-      <h3>Участники ({{ 1 + s.ppl().length }})</h3>
+      <h3>Участники</h3>
+      <span class="chip">{{ 1 + s.ppl().length }}</span>
       <span class="glpbtns">
         @if (s.ppl().length) {
           <button class="btn raised glpeq" (click)="spread()">Распределить поровну</button>
