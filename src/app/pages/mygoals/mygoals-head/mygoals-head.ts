@@ -8,7 +8,7 @@ import { ME, ME_PHOTO } from '../../../data/people.data';
 import { Progress } from '../../../shared/ui/progress/progress';
 import { MygoalsState } from '../mygoals.state';
 
-/** Шапка карты (как у ИПР): название периода и этап, карточка сотрудника; плитки — период, общий вес, итоговая оценка; снизу прогресс. */
+/** Шапка карты (как у ИПР): название периода и этап, карточка сотрудника; плитки — период, общий вес, итоговая самооценка, итоговая оценка; снизу прогресс. */
 @Component({
   selector: '[mygoals-head]',
   imports: [Progress],
@@ -24,13 +24,23 @@ import { MygoalsState } from '../mygoals.state';
           <span class="cnm"><b>{{ name }}</b><small>{{ role }}</small><small>Подразделение: {{ me.unit }}</small></span>
         </div>
       }
-      <div class="kpis k3 ipkpi glhk">
+      <div class="kpis k4 ipkpi glhk">
         <div class="rst"><div class="l">Оцениваемый период</div><div class="v txt">{{ per.from }} – {{ per.to }}</div></div>
         <div class="rst glhw">
           <div class="l">Общий вес</div>
           <div class="v txt">
             @let ws = s.weight();
             <span class="glhwv" [class.dg]="ws > 100" [class.wn]="ws < 100">{{ ws }}%@if (ws !== 100 && s.list().length) {<small>{{ ws > 100 ? 'больше 100% на ' + (ws - 100) + '%' : 'осталось ' + (100 - ws) + '%' }}</small>}</span>
+          </div>
+        </div>
+        <div class="rst">
+          <div class="l">Итоговая самооценка</div>
+          <div class="v txt">
+            @if (selfTotal(); as t) {
+              <span class="glsv glhtot"><span class="clbg" [class]="'g' + t">{{ t }}</span>{{ cap(t) }}</span>
+            } @else {
+              —
+            }
           </div>
         </div>
         <div class="rst">
@@ -70,6 +80,12 @@ export class MygoalsHead {
   protected readonly badge = computed(() => {
     const st = GOAL_STAGES.find((x) => x.value === goalStatusOf(this.s.stage()))!;
     return [st.tone, st.label];
+  });
+  /** итоговая самооценка карты — средняя по самооценкам целей с учетом весов */
+  protected readonly selfTotal = computed(() => {
+    const L = this.s.list();
+    if (!L.length || !L.every((g) => g.self?.o)) return '';
+    return goalAvgLetter(L.map((g) => [g.self!.o, +(g.w ?? 0) || 0]));
   });
   /** «Итог» — по итоговым оценкам (средняя с учетом весов) */
   protected readonly total = computed(() => {

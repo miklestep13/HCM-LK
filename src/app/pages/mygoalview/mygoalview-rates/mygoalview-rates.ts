@@ -234,14 +234,14 @@ export class MygoalviewRates {
     const showFin = !txt || !!finA || st === 'fin' || st === 'wait';
     if (showFin) {
       const boss = this.boss();
-      const mgrRow = txt || this.bin();
       // кнопка только если оценивающий — текущий пользователь (Иванов); у Федоровой кнопки нет
       const finMine = boss.n === who;
       R.push({
         k: 'fin',
         kind: 'fin',
         p: boss,
-        meth: mgrRow ? 'Оценка руководителя' : 'Итоговая оценка',
+        // качественная и количественная — «Итоговая оценка»; бинарная — «Оценка руководителя»
+        meth: this.bin() ? 'Оценка руководителя' : 'Итоговая оценка',
         A: finA,
         auto: auto && !!finA,
         st: finA ? 'done' : 'wait',
