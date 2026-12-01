@@ -6,8 +6,8 @@ import { ME, ME_PHOTO } from '../../../data/people.data';
 import { MygoalviewState } from '../mygoalview.state';
 
 /**
- * Шапка цели: название и статус; описание; метастрока серым (тип · уровень · группа · период);
- * 4 серые плашки — оценочный период, вес, самооценка, итоговая оценка. У руководителя (HR) — карточка сотрудника.
+ * Шапка цели: название и статус; сразу под ними серая метастрока «Тип: … · Уровень: … · Группа: … · Период: …»;
+ * описание; 4 серые плашки — оценочный период, вес, самооценка, итоговая оценка. У руководителя (HR) — карточка сотрудника.
  */
 @Component({
   selector: '[mygoalview-head]',
@@ -17,6 +17,12 @@ import { MygoalviewState } from '../mygoalview.state';
       <div class="glvtit">
         <h2 class="glvt">{{ g.t }}</h2>
         <span class="gltags"><span class="bdg" [class]="state()[0]">{{ state()[1] }}</span></span>
+      </div>
+      <div class="glvmeta">
+        <span>Тип: {{ type() }}</span>
+        <span>Уровень: {{ lvlName() }}</span>
+        <span>Группа: {{ group() || '—' }}</span>
+        <span>Период: {{ per().n }}</span>
       </div>
       @if (showEmp()) {
         <div class="glemp">
@@ -35,12 +41,6 @@ import { MygoalviewState } from '../mygoalview.state';
             <button type="button" class="lnk gldmore" [attr.aria-expanded]="descOpen()" (click)="toggleDesc()">{{ descOpen() ? 'Свернуть' : 'Читать все' }}</button>
           }
         }
-        <div class="glvmeta">
-          <span>{{ type() }}</span>
-          <span>{{ lvlName() }}</span>
-          <span>{{ group() || '—' }}</span>
-          <span>{{ per().n }}</span>
-        </div>
         <div class="glvkpi">
           <div class="glvk">
             <span class="l">Оценочный период</span>

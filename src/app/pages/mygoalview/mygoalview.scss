@@ -203,13 +203,17 @@
   flex-direction: column;
   gap: 20px;
 }
-/* метастрока: тип · уровень · группа · период — серым, как ohSub */
+/* метастрока сразу под заголовком: «Тип: … · Уровень: … · Группа: … · Период: …» — серым, как ohSub */
+:where(.pg-mygoalview) .glvhd .glvtit {
+  margin-bottom: 4px;
+}
 :where(.pg-mygoalview) .glvmeta {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: 0;
   row-gap: 4px;
+  margin: 0 0 16px;
   font: var(--q-font-ui-body-2);
   color: var(--t3);
 }
