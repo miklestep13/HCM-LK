@@ -203,7 +203,7 @@
   flex-direction: column;
   gap: 20px;
 }
-/* метастрока сразу под заголовком: «Тип: … · Уровень: … · Группа: … · Период: …» — серым, как ohSub */
+/* метастрока сразу под заголовком: «Тип: … Уровень: … Группа: … Период: …» — серым, без точек */
 :where(.pg-mygoalview) .glvhd .glvtit {
   margin-bottom: 4px;
 }
@@ -211,14 +211,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 0;
+  column-gap: 16px;
   row-gap: 4px;
   margin: 0 0 16px;
   font: var(--q-font-ui-body-2);
-  color: var(--t3);
-}
-:where(.pg-mygoalview) .glvmeta > span + span::before {
-  content: ' · ';
   color: var(--t3);
 }
 /* 4 серые плашки KPI (как .q-ohead .ohk) */
