@@ -1309,8 +1309,8 @@
 }
 .pg-mygoalview .gvrdf .glvkv.glrfin > .l {
   display: block;
-  margin-bottom: 4px;
-  font: var(--q-font-ui-body-2);
+  margin-bottom: 8px; /* до значения */
+  font: var(--q-font-ui-description-1); /* 12px */
   color: var(--t2);
 }
 .pg-mygoalview .gvrdf .glvkv.glrfin > .gr {
