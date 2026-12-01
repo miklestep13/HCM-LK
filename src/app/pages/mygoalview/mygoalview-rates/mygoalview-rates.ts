@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, signal } from '@angular/core';
 import { goalMyEvaluator, goalNum, goalPeople, goalUnit } from '../../../core/demo/goals-store.service';
-import { GOAL_EVM, GOAL_PEOPLE, MAP_ME } from '../../../data/goals.data';
+import { GOAL_EVM, GOAL_ME, GOAL_PEOPLE, MAP_ME } from '../../../data/goals.data';
 import { avCls } from '../../../data/people.data';
 import { AttachFile } from '../../../interface/attach';
 import { GoalMark, GoalPerson } from '../../../interface/goal';
@@ -13,11 +13,9 @@ import { MygoalviewState } from '../mygoalview.state';
 
 /**
  * Блок «Оценка» — таблица как «Требуемые оценки» в бланке аттестации:
- * способ, оценивающий, вес, дата, значение, статус; кнопка своей оценки (и правки);
- * у ответственного (роль руководителя) — можно проставить оценку по цели.
- * Качественная: строки самооценки, заказчиков и «Оценка руководителя»; сайдбар A–E.
- * Количественная и бинарная: две строки; у бинарной вторая — «Оценка руководителя», у количественной — «Итоговая оценка».
- * В итоговой/руководителе оценивающий — person руководителя. Сайдбар — как в бланке аттестации («Отмена» / «Сохранить»).
+ * способ, оценивающий, вес, дата, значение, статус; кнопка checkSquare только у строки текущего пользователя (GOAL_ME).
+ * Качественная: самооценка, заказчики, «Оценка руководителя»; колич/бинарная — две строки.
+ * «Ждет оценки» — один цвет бейджа. Сайдбар: «Отмена» / «Сохранить».
  */
 @Component({
   selector: '[mygoalview-rates]',
@@ -92,7 +90,7 @@ import { MygoalviewState } from '../mygoalview.state';
                 <td>
                   @switch (r.st) {
                     @case ('wait') {
-                      <span class="bdg gry">Ждет оценки</span>
+                      <span class="bdg info">Ждет оценки</span>
                     }
                     @case ('todo') {
                       <span class="bdg info">Ждет оценки</span>
@@ -170,9 +168,10 @@ export class MygoalviewRates {
     const u = goalUnit(this.s.F().u);
     return u === '%' ? '%' : u ? ' ' + u : '';
   });
-  private readonly mgr = computed(() => this.s.demo.goalRole() === 'mgr');
   private readonly evs = computed(() => goalPeople(this.s.goal()!).filter((p) => p.role !== 'Исполнитель'));
   private readonly me = computed(() => goalMyEvaluator(this.evs()));
+  /** текущий пользователь демо — Иванов; кнопка оценки только в его строке */
+  private readonly who = GOAL_ME;
   /** руководитель сотрудника (оценивающий в строке «Оценка руководителя») */
   private readonly boss = computed<GoalPerson>(() => {
     const n = MAP_ME.mgr;
@@ -190,13 +189,12 @@ export class MygoalviewRates {
       auto = !txt,
       E = g.evs || {},
       exe = goalPeople(g)[0],
-      me = this.me(),
-      mgr = this.mgr();
+      who = this.who;
     const R: GoalRateRow[] = [];
 
     // самооценка
     const selfA = g.self?.o ? g.self : null;
-    const selfMine = st === 'self';
+    const selfMine = st === 'self' && exe.n === who;
     R.push({
       k: 'self',
       kind: 'self',
@@ -204,15 +202,14 @@ export class MygoalviewRates {
       meth: 'Самооценка',
       A: selfA,
       auto: false,
-      st: selfA ? 'done' : selfMine ? 'todo' : 'wait',
+      st: selfA ? 'done' : st === 'self' ? 'todo' : 'wait',
       canAct: selfMine,
     });
 
     if (txt) {
       this.evs().forEach((p) => {
         const A = E[p.n]?.o ? E[p.n] : null;
-        const mine = p === me && st === 'cust';
-        const canAct = mine || (mgr && st === 'cust');
+        const mine = p.n === who && st === 'cust';
         R.push({
           k: p.n,
           kind: 'ev',
@@ -220,8 +217,8 @@ export class MygoalviewRates {
           meth: GOAL_EVM[p.role || ''] || 'Оценка участника',
           A,
           auto: false,
-          st: A ? 'done' : canAct ? 'todo' : 'wait',
-          canAct,
+          st: A ? 'done' : mine ? 'todo' : 'wait',
+          canAct: mine,
         });
       });
     }
@@ -230,17 +227,19 @@ export class MygoalviewRates {
     const finA = g.fin?.o ? g.fin : !txt && selfA ? { ...selfA, d: selfA.d } : null;
     const showFin = !txt || !!finA || st === 'fin' || st === 'wait';
     if (showFin) {
+      const boss = this.boss();
       const mgrRow = txt || this.bin();
+      // кнопка только если оценивающий — текущий пользователь (Иванов); у Федоровой кнопки нет
+      const finMine = boss.n === who;
       R.push({
         k: 'fin',
         kind: 'fin',
-        // оценивающий — руководитель (как у качественной/бинарной; у количественной раньше был текст «По фактическому результату»)
-        p: this.boss(),
+        p: boss,
         meth: mgrRow ? 'Оценка руководителя' : 'Итоговая оценка',
         A: finA,
         auto: auto && !!finA,
         st: finA ? 'done' : 'wait',
-        canAct: !txt && (st === 'self' || (mgr && (st === 'cust' || st === 'fin'))),
+        canAct: finMine,
       });
     }
     return R;

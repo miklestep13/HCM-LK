@@ -42,7 +42,7 @@ import { MygoalviewState } from './mygoalview.state';
       @switch (s.mode()) {
         @case ('self') {
           <div mygoalview-meas edit></div>
-          <div mygoalview-ppl collapsed count></div>
+          <div mygoalview-ppl collapsed></div>
           <div mygoalview-rates></div>
           @if (!txt) {
             <div class="c ipisl">
@@ -52,7 +52,7 @@ import { MygoalviewState } from './mygoalview.state';
         }
         @case ('cust') {
           <div mygoalview-meas></div>
-          <div mygoalview-ppl collapsed count></div>
+          <div mygoalview-ppl collapsed></div>
           <div mygoalview-rates></div>
         }
         @default {
