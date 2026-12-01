@@ -36,6 +36,9 @@ import { MygoalviewState } from '../mygoalview.state';
                 <th style="width: 72px">Вес</th>
               }
               <th style="width: 110px">Дата оценки</th>
+              @if (!txt()) {
+                <th style="width: 140px">Факт. результат</th>
+              }
               <th style="width: 120px">Значение</th>
               <th style="width: 132px">Статус</th>
               <th style="width: 56px"></th>
@@ -73,16 +76,18 @@ import { MygoalviewState } from '../mygoalview.state';
                     <span class="gr">—</span>
                   }
                 </td>
+                @if (!txt()) {
+                  <td>
+                    @if (d && factOf(r); as f) {
+                      {{ f }}
+                    } @else {
+                      <span class="gr">—</span>
+                    }
+                  </td>
+                }
                 <td>
                   @if (d && r.A) {
-                    <span class="gvval"
-                      ><span class="clbg" [class]="'g' + r.A.o" [title]="r.A.n">{{ r.A.o }}</span>
-                      @if (num() && r.A.fact != null) {
-                        <small>{{ fmt(r.A.fact!) }}{{ us() }}</small>
-                      } @else if (bin() && r.kind !== 'fin') {
-                        <small>{{ r.A.o === 'A' ? 'Выполнено' : 'Не выполнено' }}</small>
-                      }
-                    </span>
+                    <span class="gvval"><span class="clbg" [class]="'g' + r.A.o" [title]="r.A.n">{{ r.A.o }}</span></span>
                   } @else {
                     <span class="gr">—</span>
                   }
@@ -117,7 +122,7 @@ import { MygoalviewState } from '../mygoalview.state';
               </tr>
               @if (x) {
                 <tr class="afacc" [class.hidden]="!opened().has(r.k)">
-                  <td [attr.colspan]="txt() ? 7 : 6">
+                  <td [attr.colspan]="7">
                     <div class="afaccb">
                       @if (r.A!.cm) {
                         <small>Комментарий</small>
@@ -248,6 +253,14 @@ export class MygoalviewRates {
 
   protected okDocs(A: GoalMark): AttachFile[] {
     return (A.docs || []).filter((f) => f.st !== 'load') as AttachFile[];
+  }
+  /** факт для колонки «Факт. результат»: число+ед. или Выполнено/Не выполнено */
+  protected factOf(r: GoalRateRow): string {
+    const A = r.A;
+    if (!A?.o) return '';
+    if (this.num()) return A.fact != null ? this.fmt(A.fact) + this.us() : '';
+    if (this.bin()) return A.o === 'A' ? 'Выполнено' : 'Не выполнено';
+    return '';
   }
   protected flip(k: string): void {
     this.opened.update((s) => {

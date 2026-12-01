@@ -179,8 +179,10 @@
     }
     @if (roles().length > 1) {
       <app-select class="mbrs" [options]="roles()" [value]="m.role || plainRole() || roles()[0]" (valueChange)="patch(i, { role: $event })" />
-    } @else {
+    } @else if (dot() || !badge(m)) {
       {{ m.role || plainRole() || roles()[0] }}
+    } @else {
+      <span class="bdg" [class]="tone(m)">{{ badge(m) || roles()[0] }}</span>
     }
   </span>
 </ng-template>

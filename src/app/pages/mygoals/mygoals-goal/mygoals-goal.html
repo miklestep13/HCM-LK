@@ -37,9 +37,19 @@
         <span class="glwv">{{ fact() || '—' }}</span>
       </div>
     }
-    <div class="iprd glsoon" [class.hidden]="F().kind === 'txt' ? !showFin() : !showSelf()">
+    @if (showSelf()) {
+      <div class="iprd glsoon">
+        <span class="l">Самооценка</span>
+        @if (g.self; as A) {
+          <span class="glsv"><span class="clbg" [class]="'g' + A.o">{{ A.o }}</span></span>
+        } @else {
+          <span class="glsno">—</span>
+        }
+      </div>
+    }
+    <div class="iprd glsoon" [class.hidden]="!showFin()">
       <span class="l">Итоговая оценка</span>
-      @if (F().kind === 'txt' ? g.fin : final(); as A) {
+      @if (g.fin; as A) {
         <span class="glsv"><span class="clbg" [class]="'g' + A.o">{{ A.o }}</span></span>
       } @else {
         <span class="glsno">—</span>

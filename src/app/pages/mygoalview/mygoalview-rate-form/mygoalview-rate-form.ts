@@ -64,6 +64,10 @@ import { MygoalviewState } from '../mygoalview.state';
 
         @if (num()) {
           <div class="afrs">Результат</div>
+          <div class="glvkv glrplan">
+            <span class="l">Плановый результат</span>
+            <span>{{ plan() }}</span>
+          </div>
           <div class="frm ipfrm glrfact">
             <app-field label="Фактический результат" required [filled]="fact() !== ''">
               <div class="numin glpfu">
@@ -144,6 +148,18 @@ export class MygoalviewRateForm implements OnInit {
   protected readonly bin = computed(() => this.kind() === 'str');
   protected readonly txt = computed(() => this.kind() === 'txt');
   protected readonly u = computed(() => goalUnit(this.s.F().u));
+  protected readonly us = computed(() => {
+    const u = this.u();
+    return u === '%' ? '%' : u ? ' ' + u : '';
+  });
+  /** плановый результат из карточки цели */
+  protected readonly plan = computed(() => {
+    const F = this.s.F(),
+      g = this.s.goal()!,
+      k = g.krs[0];
+    const p = F.plan != null && F.plan !== '' ? F.plan : k && k.g !== '' && k.g != null ? k.g : '';
+    return p !== '' ? goalNum(+p) + this.us() : '—';
+  });
   /** добавление vs правка уже проставленной оценки */
   protected readonly title = computed(() => (this.row().A?.o ? 'Редактирование оценки' : 'Добавление оценки'));
   /** строки шкалы цели: [описание, буква] */

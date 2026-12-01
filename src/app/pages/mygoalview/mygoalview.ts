@@ -35,7 +35,7 @@ import { MygoalviewState } from './mygoalview.state';
       }
     </app-page-head>
     @if (s.goal(); as g) {
-      <div mygoalview-head [showEmp]="fromHr() || s.demo.goalRole() === 'mgr'" (open)="openGoal($event)"></div>
+      <div mygoalview-head [showEmp]="fromHr() || s.demo.goalRole() === 'mgr'"></div>
       @switch (s.mode()) {
         @case ('self') {
           <div mygoalview-meas></div>
@@ -148,12 +148,6 @@ export class Mygoalview {
     });
   }
 
-  protected openGoal(id: string): void {
-    if (!this.s.store.goals().some((g) => g.id === id)) return this.nav.go('wip', { name: 'Цель', sub: 'Страница вышестоящей цели — в разработке' });
-    const q: Record<string, string> = { gl: id };
-    if (this.fromHr()) q['hr'] = '1';
-    this.nav.go('mygoalview', q);
-  }
   protected edit(): void {
     this.nav.go('mygoalnew', { edit: this.s.id() });
   }

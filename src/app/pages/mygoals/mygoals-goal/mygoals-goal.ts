@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, input, signal } from '@angular/core';
 import {
-  goalFinal,
   goalForm,
   goalGroup,
   goalLevel,
@@ -25,7 +24,7 @@ import { MygoalsState } from '../mygoals.state';
 /**
  * Карточка цели в карте (glAccCard): название и состояние цели (черновик / исполнение / оценка / оценена / отложено), описание,
  * вес (в черновике — поле со степпером), план. и факт. результат (у количественной — оба, у бинарной — только факт, у качественной — нет;
- * план меняется только в форме цели), итоговая оценка;
+ * план меняется только в форме цели), самооценка и итоговая оценка;
  * внизу — иконками тип, уровень, группа, тип измерения, срок (подпись — во всплывающей подсказке) и заказчики «Фамилия И. О.» через запятую (при наведении — список с ролями и весами). Справа — действия этапа.
  */
 @Component({
@@ -58,7 +57,6 @@ export class MygoalsGoal {
     const v = F.plan ?? F.vals?.[2];
     return v == null || v === '' ? '' : goalNum(+String(v).replace(',', '.')) + (F.u === '%' ? '%' : F.u ? ' ' + goalUnit(F.u) : '');
   });
-  protected readonly final = computed(() => goalFinal(this.goal()));
   protected readonly people = computed(() => goalPeople(this.goal()));
   /** заказчики цели (все, кроме исполнителя): «Федорова Ю. С., Громов И. С.» */
   protected readonly customers = computed(
@@ -88,8 +86,8 @@ export class MygoalsGoal {
   protected readonly fact = computed(() => {
     const F = this.F();
     if (F.kind === 'str') {
-      const A = this.final();
-      return A ? (A.o === 'A' ? 'Выполнено' : 'Не выполнено') : '';
+      const A = this.goal().fin?.o ? this.goal().fin : this.goal().self;
+      return A?.o ? (A.o === 'A' ? 'Выполнено' : 'Не выполнено') : '';
     }
     return this.result();
   });

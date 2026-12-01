@@ -616,9 +616,19 @@
   height: 52px;
   min-height: 52px;
 }
-:where(.pg-mygoalview) .fld.flt.on > .numin .fin,
-:where(.pg-mygoalview) .fld.flt.on > .numin .nusf {
+/* единица рядом со значением: у float-поля fin получает padding-top 20px; у input глиф ниже, чем у span — nusf чуть ниже и без flex-center */
+:where(.pg-mygoalview) .fld.flt.on > .numin .fin {
   padding-top: 20px;
+}
+:where(.pg-mygoalview) .fld.flt > .numin .nusf {
+  display: block;
+  align-self: stretch;
+  box-sizing: border-box;
+  line-height: 18px;
+  padding-top: 0;
+}
+:where(.pg-mygoalview) .fld.flt.on > .numin .nusf {
+  padding-top: 26px; /* визуально вровень с цифрой в .fin (браузерный внутренний отступ input) */
 }
 :where(.pg-mygoalview) .fld.flt > .numin {
   height: 54px;
@@ -1303,6 +1313,29 @@
 .pg-mygoalview .gvrdf .glrfact .fld {
   margin: 0;
   width: 100%;
+}
+.pg-mygoalview .gvrdf .glvkv.glrplan {
+  margin: 0 0 4px;
+}
+.pg-mygoalview .gvrdf .glvkv.glrplan > .l {
+  display: block;
+  margin-bottom: 8px;
+  font: var(--q-font-ui-description-1);
+  color: var(--t2);
+}
+.pg-mygoalview .gvrdf .glvkv.glrplan > span:not(.l) {
+  font: var(--q-font-ui-body-2);
+  color: var(--q-content-text);
+}
+.pg-mygoalview .gvrdf .fld.flt > .numin .nusf {
+  display: block;
+  align-self: stretch;
+  box-sizing: border-box;
+  line-height: 18px;
+  padding-top: 0;
+}
+.pg-mygoalview .gvrdf .fld.flt.on > .numin .nusf {
+  padding-top: 26px;
 }
 .pg-mygoalview .gvrdf .glvkv.glrfin {
   margin: 0;

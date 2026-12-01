@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, booleanAttribute, computed, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
-import { goalAncestors, goalGroup, goalLevel, goalPeriodOf, goalState, goalType } from '../../../core/demo/goals-store.service';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, booleanAttribute, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { goalGroup, goalLevel, goalPeriodOf, goalState, goalType } from '../../../core/demo/goals-store.service';
 import { GOAL_LEVEL_BADGE, MAP_ME } from '../../../data/goals.data';
 import { roleWithGrade } from '../../../data/org.data';
 import { ME, ME_PHOTO } from '../../../data/people.data';
 import { MygoalviewState } from '../mygoalview.state';
 
-/** Шапка цели (как основные поля формы, только просмотр): название и статус, родительские цели крошками; описание без подписи (как Object Header — абзацы и «Читать все»); тип, уровень, группа; период, даты, вес. У руководителя (HR) — карточка сотрудника. */
+/** Шапка цели (как основные поля формы, только просмотр): название и статус; описание без подписи (как Object Header — абзацы и «Читать все»); тип, уровень, группа; период, даты, вес. У руководителя (HR) — карточка сотрудника. */
 @Component({
   selector: '[mygoalview-head]',
   template: `
@@ -20,16 +20,6 @@ import { MygoalviewState } from '../mygoalview.state';
           <img [src]="photo" alt="" />
           <span class="cnm"><b>{{ empName }}</b><small>{{ empRole }}</small><small>Подразделение: {{ me.unit }}</small></span>
         </div>
-      }
-      @if (crumbs().length) {
-        <nav class="glbc" aria-label="Родительские цели">
-          @for (c of crumbs(); track c.id; let last = $last) {
-            <button class="glbcl" (click)="open.emit(c.id)">{{ c.t }}</button>
-            @if (!last) {
-              <span class="glbcs">/</span>
-            }
-          }
-        </nav>
       }
       <div class="glvw">
         @if (descPars().length) {
@@ -64,7 +54,6 @@ export class MygoalviewHead {
   protected readonly s = inject(MygoalviewState);
   /** карточка сотрудника в шапке (вид руководителя / HR) */
   readonly showEmp = input(false, { transform: booleanAttribute });
-  readonly open = output<string>();
   protected readonly me = MAP_ME;
   protected readonly empName = ME[0];
   protected readonly empRole = roleWithGrade(MAP_ME.role, MAP_ME.grade);
@@ -73,7 +62,6 @@ export class MygoalviewHead {
   protected readonly lvlName = computed(() => GOAL_LEVEL_BADGE[this.lvl()]);
   protected readonly type = computed(() => goalType(this.s.goal()!));
   protected readonly state = computed(() => goalState(this.s.goal()!, this.s.stage()));
-  protected readonly crumbs = computed(() => goalAncestors(this.s.goal()!, this.s.store.goals()));
   protected readonly group = computed(() => goalGroup(this.s.goal()!));
   protected readonly per = computed(() => goalPeriodOf(this.s.goal()));
   /** абзацы описания — без подписи «Описание», отступы между абзацами */
