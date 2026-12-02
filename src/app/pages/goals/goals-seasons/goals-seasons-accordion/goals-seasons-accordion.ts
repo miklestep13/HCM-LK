@@ -1,12 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Icon } from '../../../../shared/ui/icon/icon';
+import { Tooltip } from '../../../../shared/ui/tooltip/tooltip';
 import { GoalsSeasonsState, SeasonSortKey } from '../goals-seasons.state';
 
 /** Аккордеоны сезонов с таблицей процедур целеполагания (glSeasons прототипа) */
 @Component({
   selector: '[goals-seasons-accordion]',
-  imports: [Icon, NgTemplateOutlet],
+  imports: [Icon, NgTemplateOutlet, Tooltip],
   template: `
     <ng-template #sh let-k="k" let-t="t">
       <button
@@ -123,23 +124,27 @@ import { GoalsSeasonsState, SeasonSortKey } from '../goals-seasons.state';
                           </td>
                           <td class="num" [class.gr]="!p.people">{{ p.people ? p.people : '—' }}</td>
                           <td class="tact" (click)="$event.stopPropagation()">
-                            <span class="glcya">
-                              @if (p.status === 'active') {
-                                <button type="button" class="btn raised" (click)="s.remind($event, p)">
-                                  Напомнить
-                                </button>
-                                <button type="button" class="btn pri" (click)="s.openNextModal($event, p)">
-                                  След. этап
-                                </button>
-                              } @else if (p.status === 'draft') {
-                                <button type="button" class="btn raised" (click)="s.continueSetup($event, p)">
-                                  Продолжить настройку
-                                </button>
-                              } @else {
-                                <button type="button" class="btn raised" (click)="s.showResults($event, p)">
-                                  Итоги
+                            <span class="acts">
+                              @if (p.status !== 'done') {
+                                <button
+                                  type="button"
+                                  class="actb"
+                                  appTip="Сменить статус"
+                                  aria-label="Сменить статус"
+                                  (click)="s.changeStatus($event, p)"
+                                >
+                                  <app-icon name="refresh" />
                                 </button>
                               }
+                              <button
+                                type="button"
+                                class="actb"
+                                appTip="Статистика"
+                                aria-label="Статистика"
+                                (click)="s.showResults($event, p)"
+                              >
+                                <app-icon name="stats" />
+                              </button>
                             </span>
                           </td>
                         </tr>

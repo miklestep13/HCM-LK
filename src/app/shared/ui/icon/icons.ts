@@ -135,6 +135,8 @@ export const ICONS: Record<string, string> = {
     '<svg viewBox="0 0 16 16" fill="none"><path d="M13.4 7.6 8.2 12.8a3.3 3.3 0 0 1-4.7-4.7l5.4-5.4a2.2 2.2 0 0 1 3.1 3.1L6.7 11.1a1.1 1.1 0 0 1-1.6-1.6l4.8-4.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
   refresh:
     '<svg viewBox="0 0 16 16" fill="none"><path d="M13.2 8A5.2 5.2 0 0 1 4 11.3M2.8 8A5.2 5.2 0 0 1 12 4.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path><path d="M12.6 2.4v2.6H10M3.4 13.6V11H6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+  stats:
+    '<svg viewBox="0 0 16 16" fill="none"><path d="M2.4 2.4v10a1.2 1.2 0 0 0 1.2 1.2h10M5.6 10.8V8.6M8.8 10.8V4.4M12 10.8V6.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
   userXs:
     '<svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="4.6" r="2.4" stroke="currentColor" stroke-width="1.3"></circle><path d="M2.2 12.2a4.8 4.8 0 0 1 9.6 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path></svg>',
   book:

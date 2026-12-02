@@ -133,7 +133,7 @@
 
 .pg-goals-seasons .seatbl {
   width: 100%;
-  min-width: 1120px;
+  min-width: 980px;
   table-layout: fixed;
 }
 
@@ -167,7 +167,7 @@
 }
 
 .pg-goals-seasons .seatbl .tact {
-  width: 230px;
+  width: 88px;
   white-space: nowrap;
   text-align: right;
 }
@@ -241,21 +241,16 @@
   color: var(--t1);
 }
 
-/* кнопки действий в строке */
-.pg-goals-seasons .glcya {
+/* кнопки-иконки действий в строке (как .acts / .actb в других таблицах) */
+.pg-goals-seasons .seatbl td.tact .acts {
   display: inline-flex;
-  gap: 8px;
   align-items: center;
-  justify-content: flex-end;
-  flex-wrap: nowrap;
+  gap: 4px;
 }
 
-.pg-goals-seasons .glcya .btn {
-  height: 32px;
-  padding: 0 12px;
-  font: var(--q-font-ui-button-s-xs);
-  white-space: nowrap;
-  flex-shrink: 0;
+.pg-goals-seasons .seatbl td.tact .actb app-icon {
+  width: 16px;
+  height: 16px;
 }
 
 /* заголовок колонки с сортировкой (как в widgets/event-members) */

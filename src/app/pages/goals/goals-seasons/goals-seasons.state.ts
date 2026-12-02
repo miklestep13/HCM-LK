@@ -153,12 +153,12 @@ export class GoalsSeasonsState {
     );
   }
 
-  remind(e: Event, p: GoalProcedure): void {
-    e.stopPropagation();
-    this.toast.show(
-      'Напоминание отправлено',
-      `Участникам процедуры «${p.name}» ушло письмо и задача.`,
-    );
+  changeStatus(e: Event, p: GoalProcedure): void {
+    if (p.status === 'draft') {
+      this.continueSetup(e, p);
+      return;
+    }
+    this.openNextModal(e, p);
   }
 
   openNextModal(e: Event, p: GoalProcedure): void {
