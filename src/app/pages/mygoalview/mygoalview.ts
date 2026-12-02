@@ -25,7 +25,7 @@ import { MygoalviewState } from './mygoalview.state';
     <app-page-head
       title="Просмотр цели"
       [backTo]="fromHr() ? 'goals' : 'mygoals'"
-      [backLabel]="fromHr() ? 'К целям' : 'К карте целей'"
+      [backLabel]="fromHr() ? 'К списку целей' : 'К карте целей'"
     >
       @if (canEdit()) {
         <span class="objacts">

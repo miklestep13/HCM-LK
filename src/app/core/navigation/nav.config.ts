@@ -336,8 +336,16 @@ export const NAV_TABS: NavTab[] = [
             page: 'assess',
           },
           {
-            title: 'Цели',
+            title: 'Список целей',
             page: 'goals',
+          },
+          {
+            title: 'Сезоны',
+            page: 'goalseasons',
+          },
+          {
+            title: 'Шаблоны целей',
+            page: 'goaltpls',
           },
         ],
       },

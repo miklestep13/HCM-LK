@@ -1,0 +1,236 @@
+/* Страница «Сезоны» (pg-goals-seasons) — перенос вкладки glSeasons в стиле Q.HCM */
+
+.pg-goals-seasons .gs-body {
+  padding-top: 16px;
+}
+
+.pg-goals-seasons .seaacc {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pg-goals-seasons .seas {
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--white);
+}
+
+.pg-goals-seasons .seash {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--q-transition);
+}
+
+.pg-goals-seasons .seash:hover {
+  background: var(--s1);
+}
+
+/* правило 17: шеврон слева от заголовка — открыт вниз, свернут вправо (иконка chevron смотрит вправо) */
+.pg-goals-seasons .seac {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--t3);
+  transition: transform 0.16s ease;
+  flex-shrink: 0;
+}
+
+.pg-goals-seasons .seac svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pg-goals-seasons .seas.open .seac {
+  transform: rotate(90deg);
+}
+
+.pg-goals-seasons .seash b {
+  font: var(--q-font-ui-headline-3);
+  color: var(--t1);
+}
+
+.pg-goals-seasons .seash small {
+  font: var(--q-font-ui-body-2);
+  color: var(--t3);
+}
+
+.pg-goals-seasons .seash .btn {
+  margin-left: auto;
+  height: 32px;
+  padding: 0 12px;
+  font: var(--q-font-ui-button-s-xs);
+}
+
+.pg-goals-seasons .seab {
+  border-top: 1px solid var(--stroke);
+  padding: 0 4px 4px;
+}
+
+.pg-goals-seasons .seatbl {
+  width: 100%;
+}
+
+.pg-goals-seasons .seatbl th,
+.pg-goals-seasons .seatbl td {
+  vertical-align: middle;
+}
+
+.pg-goals-seasons .seatbl tbody tr {
+  cursor: pointer;
+}
+
+.pg-goals-seasons .seatbl .tact {
+  width: auto;
+  white-space: nowrap;
+  text-align: right;
+  padding-right: 12px;
+}
+
+.pg-goals-seasons .seatbl .gs-per {
+  white-space: nowrap;
+}
+
+.pg-goals-seasons .seap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pg-goals-seasons .seap b {
+  font: var(--q-font-ui-headline-4);
+  color: var(--t1);
+}
+
+.pg-goals-seasons .seap small {
+  font: var(--q-font-ui-description-1);
+  color: var(--t3);
+}
+
+/* прогресс охвата (glpb прототипа) */
+.pg-goals-seasons .glpb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.pg-goals-seasons .glpb .bar {
+  width: 72px;
+  height: 6px;
+  margin-top: 0;
+}
+
+.pg-goals-seasons .glpb b {
+  font: var(--q-font-ui-headline-4);
+  min-width: 34px;
+  color: var(--t1);
+}
+
+/* кнопки действий в строке */
+.pg-goals-seasons .glcya {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+
+.pg-goals-seasons .glcya .btn {
+  height: 32px;
+  padding: 0 12px;
+  font: var(--q-font-ui-button-s-xs);
+}
+
+/* заголовок колонки с сортировкой (как в widgets/event-members) */
+.pg-goals-seasons .gs-sh {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pg-goals-seasons .gs-sh svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--t4);
+}
+
+.pg-goals-seasons .gs-sh:hover,
+.pg-goals-seasons .gs-sh:hover svg {
+  color: var(--q-page-text-ui);
+}
+
+.pg-goals-seasons .gs-sh.on,
+.pg-goals-seasons .gs-sh.on svg {
+  color: var(--blue);
+}
+
+.pg-goals-seasons .gs-empty {
+  padding: 20px 16px;
+  font: var(--q-font-ui-body-2);
+  color: var(--t3);
+}
+
+/* модалка перевода этапа (glNextStage) */
+.pg-goals-seasons .mdl.glmsm {
+  width: 560px;
+}
+
+.pg-goals-seasons .gs-risk {
+  display: grid;
+  grid-template-columns: 8px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 0 4px;
+  margin-top: 8px;
+  border-top: 1px solid var(--stroke);
+}
+
+.pg-goals-seasons .gs-risk .ald {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+}
+
+.pg-goals-seasons .gs-risk .ald.or {
+  background: var(--q-warning-500);
+}
+
+.pg-goals-seasons .gs-risk b {
+  font: var(--q-font-ui-headline-4);
+  color: var(--t1);
+}
+
+.pg-goals-seasons .gs-risk p {
+  font: var(--q-font-ui-description-1);
+  margin: 4px 0 0;
+  color: var(--t3);
+}
+
+.pg-goals-seasons .gs-oknote {
+  margin: 12px 0 0;
+  font: var(--q-font-ui-body-2);
+  color: var(--t3);
+}
+
+.pg-goals-seasons .glmf {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}

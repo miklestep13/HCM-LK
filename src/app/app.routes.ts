@@ -270,8 +270,18 @@ export const routes: Routes = [
   },
   {
     path: 'goals',
-    title: 'Цели · Q.HCM',
+    title: 'Список целей · Q.HCM',
     loadComponent: () => import('./pages/goals/goals').then((m) => m.Goals),
+  },
+  {
+    path: 'goalseasons',
+    title: 'Сезоны · Q.HCM',
+    loadComponent: () => import('./pages/goals/goals-seasons/goals-seasons').then((m) => m.GoalsSeasons),
+  },
+  {
+    path: 'goaltpls',
+    title: 'Шаблоны целей · Q.HCM',
+    loadComponent: () => import('./pages/goals/goals-templates/goals-templates').then((m) => m.GoalsTemplates),
   },
   {
     path: 'mygoalnew',
