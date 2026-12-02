@@ -35,7 +35,13 @@ import { SurveysState } from '../surveys.state';
         }
       </div>
     } @empty {
-      <div class="c mtcempty"><div class="empty"><b>По этим условиям опросов нет</b><small>Измените поиск или условия фильтров</small></div></div>
+      <div class="c mtcempty">
+        <div class="empty">
+          <div class="wipi"><app-icon name="emptyTasks" /></div>
+          <b>{{ s.empty().title }}</b>
+          <small>{{ s.empty().hint }}</small>
+        </div>
+      </div>
     }
   `,
   encapsulation: ViewEncapsulation.None,

@@ -51,8 +51,6 @@ import { SurveysState } from '../surveys.state';
               </td>
               <td><span class="bdg" [class]="tone[x.status]">{{ x.status }}</span></td>
             </tr>
-          } @empty {
-            <tr><td [attr.colspan]="cols().length" class="empty sm">По этим условиям опросов нет</td></tr>
           }
         </tbody>
       </table>
