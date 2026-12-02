@@ -56,6 +56,17 @@
   color: var(--t1);
 }
 
+.pg-goals-seasons .seash .chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 22px;
+  min-width: 22px;
+  padding: 0 7px;
+  line-height: 16px;
+}
+
 .pg-goals-seasons .seash small {
   font: var(--q-font-ui-body-2);
   color: var(--t3);
@@ -70,37 +81,130 @@
 
 .pg-goals-seasons .seab {
   border-top: 1px solid var(--stroke);
-  padding: 0 4px 4px;
+  padding: 0;
+}
+
+/* базовая таблица и прокрутка (.tw / .tbl / .rtbl не заданы глобально в _ui.scss) */
+.pg-goals-seasons .tw {
+  overflow-x: auto;
+}
+
+.pg-goals-seasons .tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--q-font-family);
+}
+
+.pg-goals-seasons .tbl th {
+  font: var(--q-font-ui-headline-4);
+  text-align: left;
+  color: var(--t3);
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--stroke);
+  white-space: nowrap;
+  background: var(--q-content-background);
+}
+
+.pg-goals-seasons .tbl td {
+  font: var(--q-font-ui-body-2);
+  color: var(--t1);
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--stroke);
+  vertical-align: middle;
+}
+
+.pg-goals-seasons .tbl tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.pg-goals-seasons .tbl td.gr,
+.pg-goals-seasons .sub2 {
+  color: var(--t3);
+}
+
+.pg-goals-seasons .rtbl {
+  min-width: 100%;
+}
+
+.pg-goals-seasons .rtbl td.gr {
+  color: var(--t2);
+  white-space: nowrap;
 }
 
 .pg-goals-seasons .seatbl {
   width: 100%;
+  min-width: 1120px;
+  table-layout: fixed;
 }
 
-.pg-goals-seasons .seatbl th,
-.pg-goals-seasons .seatbl td {
-  vertical-align: middle;
+/* выравниваем крайние столбцы с шапкой аккордеона (16px) — >= 12px по правилу 10 */
+.pg-goals-seasons .seas table.tbl.seatbl > :is(thead, tbody) > tr > :is(th, td):first-child {
+  padding-left: 16px;
+}
+
+.pg-goals-seasons .seas table.tbl.seatbl > :is(thead, tbody) > tr > :is(th, td):last-child {
+  padding-right: 16px;
+}
+
+.pg-goals-seasons .seatbl th.gs-col-type {
+  width: 110px;
+}
+
+.pg-goals-seasons .seatbl th.gs-col-per {
+  width: 170px;
+}
+
+.pg-goals-seasons .seatbl th.gs-col-stage {
+  width: 178px;
+}
+
+.pg-goals-seasons .seatbl th.gs-col-cov {
+  width: 126px;
+}
+
+.pg-goals-seasons .seatbl th.gs-col-ppl {
+  width: 120px;
+}
+
+.pg-goals-seasons .seatbl .tact {
+  width: 230px;
+  white-space: nowrap;
+  text-align: right;
 }
 
 .pg-goals-seasons .seatbl tbody tr {
   cursor: pointer;
 }
 
-.pg-goals-seasons .seatbl .tact {
-  width: auto;
-  white-space: nowrap;
-  text-align: right;
-  padding-right: 12px;
+.pg-goals-seasons .seatbl tbody tr:hover td {
+  background: var(--hv);
+}
+
+.pg-goals-seasons .seatbl tbody tr:hover .seap b {
+  color: var(--blue);
+  transition: color 0.15s;
 }
 
 .pg-goals-seasons .seatbl .gs-per {
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-goals-seasons .seatbl .gs-stage,
+.pg-goals-seasons .seatbl .gs-cov {
+  white-space: nowrap;
+}
+
+.pg-goals-seasons .seatbl td.num {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .pg-goals-seasons .seap {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .pg-goals-seasons .seap b {
@@ -118,17 +222,21 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
   white-space: nowrap;
 }
 
 .pg-goals-seasons .glpb .bar {
-  width: 72px;
+  flex: 1 1 auto;
+  min-width: 56px;
+  max-width: 72px;
   height: 6px;
   margin-top: 0;
 }
 
 .pg-goals-seasons .glpb b {
   font: var(--q-font-ui-headline-4);
+  font-variant-numeric: tabular-nums;
   min-width: 34px;
   color: var(--t1);
 }
@@ -146,6 +254,8 @@
   height: 32px;
   padding: 0 12px;
   font: var(--q-font-ui-button-s-xs);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* заголовок колонки с сортировкой (как в widgets/event-members) */

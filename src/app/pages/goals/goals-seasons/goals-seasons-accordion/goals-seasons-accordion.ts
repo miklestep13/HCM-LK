@@ -68,22 +68,22 @@ import { GoalsSeasonsState, SeasonSortKey } from '../goals-seasons.state';
                   <table class="tbl rtbl seatbl">
                     <thead>
                       <tr>
-                        <th [attr.aria-sort]="s.sortAria('name')">
+                        <th class="gs-col-name" [attr.aria-sort]="s.sortAria('name')">
                           <ng-container *ngTemplateOutlet="sh; context: { k: col('name'), t: 'Процедура' }" />
                         </th>
-                        <th [attr.aria-sort]="s.sortAria('periodType')">
+                        <th class="gs-col-type" [attr.aria-sort]="s.sortAria('periodType')">
                           <ng-container *ngTemplateOutlet="sh; context: { k: col('periodType'), t: 'Тип' }" />
                         </th>
-                        <th [attr.aria-sort]="s.sortAria('period')">
+                        <th class="gs-col-per" [attr.aria-sort]="s.sortAria('period')">
                           <ng-container *ngTemplateOutlet="sh; context: { k: col('period'), t: 'Период' }" />
                         </th>
-                        <th [attr.aria-sort]="s.sortAria('stage')">
+                        <th class="gs-col-stage" [attr.aria-sort]="s.sortAria('stage')">
                           <ng-container *ngTemplateOutlet="sh; context: { k: col('stage'), t: 'Этап' }" />
                         </th>
-                        <th [attr.aria-sort]="s.sortAria('coverage')">
+                        <th class="gs-col-cov" [attr.aria-sort]="s.sortAria('coverage')">
                           <ng-container *ngTemplateOutlet="sh; context: { k: col('coverage'), t: 'Охват' }" />
                         </th>
-                        <th class="num" [attr.aria-sort]="s.sortAria('people')">
+                        <th class="num gs-col-ppl" [attr.aria-sort]="s.sortAria('people')">
                           <ng-container *ngTemplateOutlet="sh; context: { k: col('people'), t: 'Участников' }" />
                         </th>
                         <th class="tact"></th>
@@ -100,12 +100,12 @@ import { GoalsSeasonsState, SeasonSortKey } from '../goals-seasons.state';
                               }
                             </div>
                           </td>
-                          <td>{{ p.periodType }}</td>
-                          <td class="gs-per">{{ p.from }} – {{ p.to }}</td>
-                          <td>
+                          <td class="gr">{{ p.periodType }}</td>
+                          <td class="gr gs-per">{{ p.from }} – {{ p.to }}</td>
+                          <td class="gs-stage">
                             <span class="bdg" [class.ok]="p.status === 'active'">{{ s.stageLabel(p) }}</span>
                           </td>
-                          <td>
+                          <td class="gs-cov">
                             @if (p.status === 'draft') {
                               <span class="sub2">—</span>
                             } @else {
@@ -121,7 +121,7 @@ import { GoalsSeasonsState, SeasonSortKey } from '../goals-seasons.state';
                               </span>
                             }
                           </td>
-                          <td class="num">{{ p.people ? p.people : '—' }}</td>
+                          <td class="num" [class.gr]="!p.people">{{ p.people ? p.people : '—' }}</td>
                           <td class="tact" (click)="$event.stopPropagation()">
                             <span class="glcya">
                               @if (p.status === 'active') {
