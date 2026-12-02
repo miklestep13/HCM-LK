@@ -28,11 +28,7 @@
 .pg-surveys table.tbl :is(th, td):last-child {
   padding-right: 0px;
 }
-.pg-surveys .tbl tr:last-child td {
-  border-bottom-width: medium;
-  border-bottom-style: none;
-  border-bottom-color: currentcolor;
-}
+/* без пагинации — у последней строки линии нет; с .svbox — линия у pager */
 .pg-surveys .tbl td b {
   font: var(--q-font-ui-headline-4);
   color: var(--t1);
@@ -161,9 +157,58 @@
 .pg-surveys .mtccnt {
   margin-top: 16px;
 }
-.pg-surveys .c .tbl tbody > tr:not(.hidden):not(:has(~ tr:not(.hidden):not([hidden]))) > td {
-  padding-bottom: 0px;
-  border-bottom: 0px;
+/* таблица + пагинация в одном .cb: линия у pager, у последней строки больше padding снизу — hover не обрезается */
+.pg-surveys .svbox {
+  padding-top: 4px;
+}
+.pg-surveys .svbox .tw {
+  overflow-x: auto;
+  overflow-y: visible;
+}
+.pg-surveys .svbox .tbl tbody > tr:last-child > td {
+  border-bottom: none;
+  padding-bottom: 16px;
+}
+.pg-surveys .svbox .pgr {
+  border-top: 1px solid var(--stroke);
+  padding: 12px 12px 0;
+  margin-top: 0;
+  box-sizing: border-box;
+}
+/* пустой список: иконка checklist в голубом квадрате + заголовок + описание */
+.pg-surveys .mtcempty {
+  grid-column: 1 / -1;
+}
+.pg-surveys .empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 24px;
+  text-align: center;
+}
+.pg-surveys .wipi {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--blue-bg);
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+}
+.pg-surveys .wipi app-icon,
+.pg-surveys .wipi svg {
+  width: 26px;
+  height: 26px;
+}
+.pg-surveys .empty b {
+  font: var(--q-font-ui-headline-3);
+  color: var(--t1);
+}
+.pg-surveys .empty small {
+  max-width: 420px;
+  font: var(--q-font-ui-body-2);
+  color: var(--t3);
 }
 .pg-surveys .av {
   width: 26px;

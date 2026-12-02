@@ -41,20 +41,49 @@ export class SurveysState {
   readonly opened = signal(false);
   readonly sort = signal<{ k: string; dir: number }>({ k: 'end', dir: 1 });
   readonly view = signal<ViewMode>(this.load());
+  readonly emptyDemo = signal(false);
 
   readonly all = SURVEYS;
-  readonly count = computed(() => ({ act: SURVEYS.filter((s) => s.status !== 'Пройден').length, done: SURVEYS.filter((s) => s.status === 'Пройден').length }));
+  readonly list = computed(() => (this.emptyDemo() ? [] : SURVEYS));
+  readonly count = computed(() => ({
+    act: this.list().filter((s) => s.status !== 'Пройден').length,
+    done: this.list().filter((s) => s.status === 'Пройден').length,
+  }));
   /** список вкладки после поиска и фильтров */
   /** постранично только таблица: <app-pager [p]="s.pg" />; карточки показывают весь список */
   readonly pg = paginate(() => this.rows());
   readonly rows = computed(() => {
     const q = this.q().trim().toLowerCase(), st = this.status(), r = this.end(), done = this.tab() === 'done';
     const f = SORT_KEYS[this.sort().k] ?? SORT_KEYS['end'], dir = this.sort().dir;
-    return SURVEYS.filter((s) => (s.status === 'Пройден') === done)
-      .filter((s) => (!st || s.status === st) && (!s.end || inRange(r, s.end)) && (!q || s.title.toLowerCase().includes(q)))
+    return this.list()
+      .filter((s) => (s.status === 'Пройден') === done)
+      .filter((s) => (done || !st || s.status === st) && (!s.end || inRange(r, s.end)) && (!q || s.title.toLowerCase().includes(q)))
       .sort((x, y) => (f(x) < f(y) ? -dir : f(x) > f(y) ? dir : 0));
   });
   readonly total = computed(() => (this.tab() === 'done' ? this.count().done : this.count().act));
+  /** активны ли поиск или фильтры */
+  readonly filtered = computed(
+    () => !!this.q().trim() || (this.tab() === 'act' && !!this.status()) || !!this.end().a,
+  );
+  /** текст пустого состояния (для карточек и таблицы) */
+  readonly empty = computed((): { title: string; hint: string } => {
+    if (this.total() && this.filtered()) {
+      return {
+        title: 'По этим условиям опросов нет',
+        hint: 'Измените поиск или условия фильтров.',
+      };
+    }
+    if (this.tab() === 'done') {
+      return {
+        title: 'Пройденных опросов пока нет',
+        hint: 'Завершенные опросы и тесты появятся здесь после прохождения.',
+      };
+    }
+    return {
+      title: 'Активных опросов пока нет',
+      hint: 'Новые опросы и тесты появятся здесь, когда вам их назначат.',
+    };
+  });
 
   setView(v: ViewMode): void {
     this.view.set(v);
