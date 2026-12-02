@@ -133,7 +133,7 @@ import { GoalsSeasonsState, SeasonSortKey } from '../goals-seasons.state';
                                   aria-label="Сменить статус"
                                   (click)="s.changeStatus($event, p)"
                                 >
-                                  <app-icon name="refresh" />
+                                  <app-icon name="checkSquare" />
                                 </button>
                               }
                               <button
