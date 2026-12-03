@@ -7,19 +7,20 @@ import { GoalMark, GoalPerson } from '../../../interface/goal';
 import { AttachPreviewService } from '../../../shared/ui/attach/attach-preview.service';
 import { attachKind, attachSize } from '../../../shared/ui/attach/attach.utils';
 import { Icon } from '../../../shared/ui/icon/icon';
+import { Tooltip } from '../../../shared/ui/tooltip/tooltip';
 import { GoalRateRow } from '../goal-rate-row';
 import { MygoalviewRateForm } from '../mygoalview-rate-form/mygoalview-rate-form';
 import { MygoalviewState } from '../mygoalview.state';
 
 /**
  * Блок «Оценка» — таблица как «Требуемые оценки» в бланке аттестации:
- * способ, оценивающий, вес, дата, значение, статус; действие только у строки текущего пользователя (GOAL_ME):
- * checkSquare — добавить оценку, карандаш — редактировать уже проставленную.
- * Сайдбар: «Добавление оценки» / «Редактирование оценки»; «Отмена» / «Сохранить».
+ * способ, оценивающий, вес, дата, факт, значение, статус;
+ * в режиме просмотра действий нет; в режиме «Проставление оценки» действия доступны для строк текущего пользователя.
+ * Предзаполненная из самооценки итоговая оценка видна в таблице со статусом «Ожидает оценки».
  */
 @Component({
   selector: '[mygoalview-rates]',
-  imports: [Icon, MygoalviewRateForm],
+  imports: [Icon, Tooltip, MygoalviewRateForm],
   template: `
     <div class="ch">
       <h3>Оценка</h3>
@@ -40,13 +41,14 @@ import { MygoalviewState } from '../mygoalview.state';
                 <th style="width: 140px">Факт. результат</th>
               }
               <th style="width: 120px">Значение</th>
-              <th style="width: 132px">Статус</th>
+              <th style="width: 176px">Статус</th>
               <th style="width: 56px"></th>
             </tr>
           </thead>
           <tbody>
             @for (r of rows(); track r.k) {
               @let d = r.st === 'done';
+              @let hasVal = !!r.A?.o;
               @let docs = d && r.A ? okDocs(r.A) : [];
               @let x = d && !!r.A && (!!r.A.cm || !!docs.length);
               <tr class="afrow" [class.afexp]="x" [class.open]="x && opened().has(r.k)" (click)="x ? flip(r.k) : null">
@@ -78,7 +80,7 @@ import { MygoalviewState } from '../mygoalview.state';
                 </td>
                 @if (!txt()) {
                   <td>
-                    @if (d && factOf(r); as f) {
+                    @if (hasVal && factOf(r); as f) {
                       {{ f }}
                     } @else {
                       <span class="gr">—</span>
@@ -86,7 +88,7 @@ import { MygoalviewState } from '../mygoalview.state';
                   </td>
                 }
                 <td>
-                  @if (d && r.A) {
+                  @if (hasVal && r.A) {
                     <span class="gvval"><span class="clbg" [class]="'g' + r.A.o" [title]="r.A.n">{{ r.A.o }}</span></span>
                   } @else {
                     <span class="gr">—</span>
@@ -95,13 +97,13 @@ import { MygoalviewState } from '../mygoalview.state';
                 <td>
                   @switch (r.st) {
                     @case ('wait') {
-                      <span class="bdg info">Ждет оценки</span>
+                      <span class="bdg info">Ожидает оценки</span>
                     }
                     @case ('todo') {
-                      <span class="bdg info">Ждет оценки</span>
+                      <span class="bdg info">Ожидает оценки</span>
                     }
                     @default {
-                      <span class="bdg ok">{{ r.auto ? 'Автоматически' : 'Проставлена' }}</span>
+                      <span class="bdg ok">Проставлена</span>
                     }
                   }
                 </td>
@@ -110,11 +112,12 @@ import { MygoalviewState } from '../mygoalview.state';
                     @if (r.canAct) {
                       <button
                         class="actb"
-                        [title]="d ? 'Редактировать оценку' : 'Оценить'"
-                        [attr.aria-label]="d ? 'Редактировать оценку' : 'Оценить'"
+                        type="button"
+                        [appTip]="hasVal ? 'Редактировать оценку' : 'Проставление оценки'"
+                        [attr.aria-label]="hasVal ? 'Редактировать оценку' : 'Проставление оценки'"
                         (click)="$event.stopPropagation(); rate.set(r)"
                       >
-                        <app-icon [name]="d ? 'edit' : 'checkSquare'" />
+                        <app-icon [name]="hasVal ? 'edit' : 'checkSquare'" />
                       </button>
                     }
                   </span>
@@ -176,9 +179,9 @@ export class MygoalviewRates {
   });
   private readonly evs = computed(() => goalPeople(this.s.goal()!).filter((p) => p.role !== 'Исполнитель'));
   private readonly me = computed(() => goalMyEvaluator(this.evs()));
-  /** текущий пользователь демо — Иванов; кнопка оценки только в его строке */
-  private readonly who = GOAL_ME;
-  /** руководитель сотрудника (оценивающий в строке «Оценка руководителя») */
+  /** текущий пользователь демо: сотрудник (Иванов) или руководитель (Федорова) */
+  private readonly who = computed(() => (this.s.demo.goalRole() === 'mgr' ? MAP_ME.mgr : GOAL_ME));
+  /** руководитель сотрудника (оценивающий в строке «Оценка руководителя» / «Итоговая оценка») */
   private readonly boss = computed<GoalPerson>(() => {
     const n = MAP_ME.mgr;
     const fromPool = GOAL_PEOPLE.find((p) => p.n === n);
@@ -187,20 +190,20 @@ export class MygoalviewRates {
     return { ...base, role: 'Руководитель', w: null };
   });
 
-  /** строки таблицы по типу измерения и этапу */
+  /** строки таблицы по типу измерения, этапу и режиму страницы */
   protected readonly rows = computed<GoalRateRow[]>(() => {
     const g = this.s.goal()!,
       st = this.s.stage(),
+      grading = this.s.grading(),
       txt = this.txt(),
-      auto = !txt,
       E = g.evs || {},
       exe = goalPeople(g)[0],
-      who = this.who;
+      who = this.who();
     const R: GoalRateRow[] = [];
 
-    // самооценка
+    // самооценка — ставит только исполнитель-ответственный в режиме проставления оценки
     const selfA = g.self?.o ? g.self : null;
-    const selfMine = st === 'self' && exe.n === who;
+    const selfMine = grading && st === 'self' && exe.n === who;
     R.push({
       k: 'self',
       kind: 'self',
@@ -208,14 +211,14 @@ export class MygoalviewRates {
       meth: 'Самооценка',
       A: selfA,
       auto: false,
-      st: selfA ? 'done' : st === 'self' ? 'todo' : 'wait',
+      st: selfA ? 'done' : selfMine ? 'todo' : 'wait',
       canAct: selfMine,
     });
 
     if (txt) {
       this.evs().forEach((p) => {
         const A = E[p.n]?.o ? E[p.n] : null;
-        const mine = p.n === who && st === 'cust';
+        const mine = grading && p.n === who && st === 'cust';
         R.push({
           k: p.n,
           kind: 'ev',
@@ -229,25 +232,25 @@ export class MygoalviewRates {
       });
     }
 
-    // вторая итоговая строка: у колич/бинарной — всегда; у качественной — когда есть или на итогах
-    const finA = g.fin?.o ? g.fin : !txt && selfA ? { ...selfA, d: selfA.d } : null;
-    const showFin = !txt || !!finA || st === 'fin' || st === 'wait';
-    if (showFin) {
-      const boss = this.boss();
-      // кнопка только если оценивающий — текущий пользователь (Иванов); у Федоровой кнопки нет
-      const finMine = boss.n === who;
-      R.push({
-        k: 'fin',
-        kind: 'fin',
-        p: boss,
-        // качественная и количественная — «Итоговая оценка»; бинарная — «Оценка руководителя»
-        meth: this.bin() ? 'Оценка руководителя' : 'Итоговая оценка',
-        A: finA,
-        auto: auto && !!finA,
-        st: finA ? 'done' : 'wait',
-        canAct: finMine,
-      });
-    }
+    // итоговая строка: предзаполняется из самооценки со статусом «Ожидает оценки», подтверждается ответственным
+    const finA: GoalMark | null = g.fin?.o
+      ? g.fin
+      : selfA
+        ? { o: selfA.o, n: selfA.n, fact: selfA.fact ?? null, saved: false }
+        : null;
+    const finDone = !!(finA?.o && (finA.saved || st === 'fin'));
+    const boss = this.boss();
+    const finMine = grading && st === 'cust' && boss.n === who;
+    R.push({
+      k: 'fin',
+      kind: 'fin',
+      p: boss,
+      meth: this.bin() ? 'Оценка руководителя' : 'Итоговая оценка',
+      A: finA,
+      auto: false,
+      st: finDone ? 'done' : finMine ? 'todo' : 'wait',
+      canAct: finMine,
+    });
     return R;
   });
 

@@ -171,13 +171,14 @@ export class MygoalviewRateForm implements OnInit {
   });
 
   ngOnInit(): void {
-    const A = this.row().A;
-    const self = this.s.self();
-    this.o.set(A?.o || self.o || '');
-    this.n.set(A?.n || self.n || '');
-    this.cm.set(A?.cm || self.cm || '');
-    this.docs.set((A?.docs || self.docs || []).map((f) => ({ ...f }) as AttachFile));
-    const f = A?.fact ?? self.fact;
+    const row = this.row();
+    const A = row.A;
+    const self = row.kind === 'self' ? this.s.self() : null;
+    this.o.set(A?.o || self?.o || '');
+    this.n.set(A?.n || self?.n || '');
+    this.cm.set(A?.cm || self?.cm || '');
+    this.docs.set((A?.docs || self?.docs || []).map((f) => ({ ...f }) as AttachFile));
+    const f = A?.fact ?? self?.fact;
     this.fact.set(f != null ? String(f).replace('.', ',') : '');
   }
 
@@ -273,7 +274,7 @@ export class MygoalviewRateForm implements OnInit {
 
     if (row.kind === 'self') {
       const patch: { self: GoalMark; fin?: GoalMark } = { self: mark };
-      if (F.kind !== 'txt') patch.fin = { o: letter, n: name, fact: mark.fact };
+      if (!g.fin?.saved) patch.fin = { o: letter, n: name, fact: mark.fact, saved: false };
       this.s.store.update(g.id, patch);
       this.s.self.set({ ...mark });
       this.toast.show(row.meth + (was ? ' изменена' : ' сохранена'), tip);

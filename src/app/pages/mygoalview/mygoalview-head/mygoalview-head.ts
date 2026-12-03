@@ -60,7 +60,7 @@ import { MygoalviewState } from '../mygoalview.state';
           </div>
           <div class="glvk">
             <span class="l">Итоговая оценка</span>
-            @if (g.fin?.o; as o) {
+            @if (finalGrade(); as o) {
               <span class="glsv"><span class="clbg" [class]="'g' + o">{{ o }}</span>{{ cap(o) }}</span>
             } @else {
               <b>—</b>
@@ -86,6 +86,10 @@ export class MygoalviewHead {
   protected readonly lvlName = computed(() => GOAL_LEVEL_BADGE[this.lvl()]);
   protected readonly type = computed(() => goalType(this.s.goal()!));
   protected readonly state = computed(() => goalState(this.s.goal()!, this.s.stage()));
+  protected readonly finalGrade = computed(() => {
+    const g = this.s.goal()!;
+    return g.fin?.o && (g.fin.saved || this.s.stage() === 'fin') ? g.fin.o : '';
+  });
   protected readonly group = computed(() => goalGroup(this.s.goal()!));
   protected readonly per = computed(() => goalPeriodOf(this.s.goal()));
   /** даты оценочного периода: начало – конец */

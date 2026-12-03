@@ -1,11 +1,13 @@
+import { Tone } from './common';
+
 /** Этап карты целей (как в прототипе) */
 export type GoalStage = 'draft' | 'appr' | 'plan' | 'self' | 'wait' | 'cust' | 'fin';
 
 /** Статус карты целей — то, что видит пользователь */
 export type GoalStatus = 'draft' | 'plan' | 'eval' | 'fin';
-export const GOAL_STAGES: { value: GoalStatus; label: string; tone: '' | 'ok' | 'warn' }[] = [
+export const GOAL_STAGES: { value: GoalStatus; label: string; tone: Tone }[] = [
   { value: 'draft', label: 'Заведение целей', tone: '' },
-  { value: 'plan', label: 'Утверждено', tone: 'ok' },
+  { value: 'plan', label: 'Утверждено', tone: 'info' },
   { value: 'eval', label: 'Период оценки', tone: 'warn' },
   { value: 'fin', label: 'Завершена', tone: 'ok' },
 ];

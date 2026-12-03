@@ -21,6 +21,7 @@ import {
   MAP_PERIOD,
 } from '../../data/goals.data';
 import { shortFio } from '../../data/org.data';
+import { Tone } from '../../interface/common';
 import { GoalForm, GoalMark, GoalPerson, GoalStage, GoalTemplate, ProtoGoal } from '../../interface/goal';
 import { LegacyService } from '../legacy/legacy.service';
 import { DemoState } from './demo-state.service';
@@ -52,10 +53,11 @@ export function goalForm(g: ProtoGoal): GoalForm {
   const f = dir === 'down' ? [0.7, 0.9, 1, 1.1, 1.2] : [1.2, 1.05, 1, 0.9, 0.8];
   return { kind, u, dir, sc: 'Пятиуровневая (A–E)', vals: f.map((x) => String(Math.round(base * x * 10) / 10)) };
 }
-/** итог по цели: у количественной и бинарной — оценка руководителя или автоматическая по самооценке */
-export const goalFinal = (g: ProtoGoal): GoalMark | null => (g.fin?.o ? g.fin : goalForm(g).kind !== 'txt' && g.self?.o ? g.self : null);
+/** итог по цели: подтвержденная итоговая оценка */
+export const goalFinal = (g: ProtoGoal): GoalMark | null => (g.fin?.o && g.fin?.saved ? g.fin : null);
 /** фактический результат */
-export const goalResult = (g: ProtoGoal): number | null => (g.resF != null ? g.resF : g.self?.fact != null ? g.self.fact : null);
+export const goalResult = (g: ProtoGoal): number | null =>
+  g.resF != null ? g.resF : g.fin?.saved && g.fin.fact != null ? g.fin.fact : g.self?.fact != null ? g.self.fact : null;
 /** участники: исполнитель первым, затем оценивающие */
 export function goalPeople(g: ProtoGoal): GoalPerson[] {
   return g.ppl
@@ -70,23 +72,35 @@ export function goalAvgLetter(arr: [string, number][]): string {
 }
 /** чья форма «Ваша оценка» на этапе оценки заказчиков */
 export const goalMyEvaluator = (L: GoalPerson[]): GoalPerson | undefined => L.find((p) => p.role === 'Руководитель') || L[0];
+
+export type GoalEvalPhase = 'self' | 'wait' | 'done';
+
+/** Фаза цели в «Периоде оценки»: самооценка → ожидание итоговой оценки → завершено */
+export function goalEvalPhase(g: ProtoGoal): GoalEvalPhase {
+  if (!g.self?.o) return 'self';
+  if (goalForm(g).kind === 'txt') {
+    const L = goalPeople(g).filter((p) => p.role !== 'Исполнитель');
+    const allEvs = L.length > 0 && L.every((p) => !!g.evs?.[p.n]?.o);
+    return allEvs && !!g.fin?.o && !!g.fin?.saved ? 'done' : 'wait';
+  }
+  return !!g.fin?.o && !!g.fin?.saved ? 'done' : 'wait';
+}
+
 /**
  * Состояние цели для бейджа [тон, текст] — по статусу карты:
- *   «Заведение целей» → «Черновик», «Утверждено» → «Исполнение», «Период оценки» → «Оценка» (пока не оценена) или «Оценена»,
- *   «Завершена» → «Оценена»; цель, отложенная в утвержденной карте или на оценке, — «Отложено».
+ *   «Заведение целей» → «Черновик», «Утверждено» → «Исполнение»,
+ *   «Период оценки» → «Самооценка» / «Ожидание итоговой оценки» / «Завершено»,
+ *   «Завершена» → «Завершено»; отложенная цель — «Отложено».
  */
-export function goalState(g: ProtoGoal, stage: GoalStage): [string, string] {
+export function goalState(g: ProtoGoal, stage: GoalStage): [Tone, string] {
   if (stage === 'draft') return ['', 'Черновик'];
   if (g.st === 'hold' && stage !== 'fin') return ['', 'Отложено'];
   if (stage === 'plan') return ['info', 'Исполнение'];
-  let done = stage === 'fin';
-  if (stage === 'self') done = !!g.self;
-  if (stage === 'cust') {
-    // количественные и бинарные заказчики оценивают автоматически; качественные — когда сохранена моя оценка
-    const me = goalMyEvaluator(goalPeople(g).filter((p) => p.role !== 'Исполнитель'));
-    done = goalForm(g).kind !== 'txt' || !!(me && g.evs?.[me.n]?.saved);
-  }
-  return done ? ['ok', 'Оценена'] : ['warn', 'Оценка'];
+  if (stage === 'fin') return ['ok', 'Завершено'];
+  const ph = goalEvalPhase(g);
+  if (ph === 'self') return ['warn', 'Самооценка'];
+  if (ph === 'wait') return ['info', 'Ожидание итоговой оценки'];
+  return ['ok', 'Завершено'];
 }
 /** порядок целей в карте: компании, подразделения, индивидуальные */
 export const goalOrder = (list: ProtoGoal[]): ProtoGoal[] =>
@@ -162,6 +176,7 @@ const STAGE_OF: Record<string, GoalStage> = { appr: 'draft', wait: 'cust' };
 @Injectable({ providedIn: 'root' })
 export class GoalsStore {
   private readonly demo = inject(DemoState);
+  private evalSeeded = false;
   readonly goals = signal<ProtoGoal[]>(clone(MAP_GOALS));
   readonly period = MAP_PERIOD;
   /** шаблоны целей (окно «Шаблоны целей»; «Сохранить и добавить цель в шаблон» пополняет список) */
@@ -189,8 +204,7 @@ export class GoalsStore {
     this.goals.update((l) =>
       l.map((g) => {
         if (g.id !== id) return g;
-        const x: ProtoGoal = { ...g, evs: { ...(g.evs || {}), [who]: mark }, fin: null };
-        delete x.fin;
+        const x: ProtoGoal = { ...g, evs: { ...(g.evs || {}), [who]: mark } };
         this.finCalc(x);
         return x;
       }),
@@ -211,48 +225,81 @@ export class GoalsStore {
   }
 
   /**
-   * Демо-данные этапа (glStageMy): после самооценки у целей появляются самооценки, на оценке заказчиков — часть оценок участников,
-   * в итоге — оценки всех участников и итоговая. Как в прототипе, данные остаются при переключении этапов.
+   * Демо-данные этапа: в «Периоде оценки» (self / cust / wait) цели сразу показывают все три статуса
+   * («Самооценка», «Ожидание итоговой оценки», «Завершено»), а в «Завершена» (fin) — все оценки проставлены.
    */
   prepare(stage: GoalStage): void {
-    const waitE = stage === 'wait', custE = stage === 'cust', finE = stage === 'fin';
-    if (!waitE && !custE && !finE) return;
+    const evalE = stage === 'self' || stage === 'cust' || stage === 'wait', finE = stage === 'fin';
+    if (!evalE && !finE) return;
     const ids = new Set(this.current().map((g) => g.id));
     const list = clone(this.goals());
     const cur = list.filter((g) => ids.has(g.id));
     const bin = (g: ProtoGoal) => goalForm(g).kind === 'str';
-    const docs = (g: ProtoGoal) => [{ id: 'sd' + g.id, name: 'Отчет о выполнении цели.pdf', size: 184000, st: 'ok', date: '28.12.2026', by: 'Иванов П. С.' }];
-    if (finE)
-      cur.forEach((g, i) => {
-        if (goalForm(g).kind !== 'txt') return;
-        if (!g.fin) {
-          const o = 'BACB'[i % 4];
-          g.fin = { o, n: bin(g) ? 'Выполнено' : goalLetterCap(o) };
+    const docs = (g: ProtoGoal) => [{ id: 'sd' + g.id, name: 'Отчет о выполнении цели.pdf', size: 184000, st: 'ok', date: '27.12.2026', by: 'Иванов П. С.' }];
+
+    if (evalE && !this.evalSeeded) {
+      this.evalSeeded = true;
+      cur.forEach((g) => {
+        if (g.id === 'pco1') {
+          g.self = { o: 'B', n: goalLetterCap('B'), fact: 47, cm: GOAL_SELF_DEMO_CM, d: '26.12.2026', saved: true, docs: docs(g) };
+          g.fin = { o: 'B', n: goalLetterCap('B'), fact: 47, cm: GOAL_EV_CM[0], d: '28.12.2026', saved: true };
+        } else if (g.id === 'i1') {
+          g.self = { o: 'B', n: goalLetterCap('B'), fact: 15, cm: GOAL_SELF_DEMO_CM, d: '27.12.2026', saved: true, docs: docs(g) };
+          g.fin = { o: 'B', n: goalLetterCap('B'), fact: 15, saved: false };
+        } else if (g.id === 'p3') {
+          g.self = { o: 'B', n: goalLetterCap('B'), fact: null, cm: GOAL_SELF_DEMO_CM, d: '27.12.2026', saved: true, docs: docs(g) };
+          this.evs(g, 'cust');
+          g.fin = { o: 'B', n: goalLetterCap('B'), fact: null, saved: false };
+        } else if (g.id === 'pbin1') {
+          g.self = { o: 'A', n: 'Выполнено', fact: null, cm: GOAL_SELF_DEMO_CM, d: '27.12.2026', saved: true, docs: docs(g) };
+          g.fin = { o: 'A', n: 'Выполнено', fact: null, saved: false };
         }
-        this.evs(g, stage);
-        this.finCalc(g);
       });
-    cur.forEach((g) => {
-      if (!g.self && bin(g)) g.self = { o: 'A', n: 'Выполнено', fact: null, cm: GOAL_SELF_DEMO_CM, docs: docs(g) };
-    });
+      this.goals.set(list);
+      return;
+    }
+
+    if (!finE) return;
     cur.forEach((g, i) => {
-      if (g.self) return;
-      const F = goalForm(g), o = 'BBCA'[i % 4];
-      g.self = { o, n: goalLetterCap(o), fact: F.kind === 'num' && F.vals ? +String(F.vals[o === 'A' ? 0 : o === 'B' ? 1 : 2]).replace(',', '.') : null, cm: GOAL_SELF_DEMO_CM, docs: docs(g) };
-    });
-    cur.forEach((g) => {
-      if (finE && goalForm(g).kind !== 'txt' && !g.fin && g.self?.o) g.fin = { o: g.self.o, n: g.self.n };
-      if (finE || (custE && goalForm(g).kind === 'txt')) this.evs(g, stage);
+      if (!g.self) {
+        if (bin(g)) {
+          g.self = { o: 'A', n: 'Выполнено', fact: null, cm: GOAL_SELF_DEMO_CM, d: '27.12.2026', saved: true, docs: docs(g) };
+        } else {
+          const F = goalForm(g), o = 'BBCA'[i % 4];
+          g.self = {
+            o,
+            n: goalLetterCap(o),
+            fact: F.kind === 'num' && F.vals ? +String(F.vals[o === 'A' ? 0 : o === 'B' ? 1 : 2]).replace(',', '.') : null,
+            cm: GOAL_SELF_DEMO_CM,
+            d: '27.12.2026',
+            saved: true,
+            docs: docs(g),
+          };
+        }
+      }
+      if (goalForm(g).kind === 'txt') {
+        if (!g.fin?.o) {
+          const o = 'BACB'[i % 4];
+          g.fin = { o, n: goalLetterCap(o), d: '29.12.2026', saved: true };
+        }
+        this.evs(g, 'fin');
+        this.finCalc(g);
+        if (g.fin) g.fin = { ...g.fin, d: g.fin.d || '29.12.2026', saved: true };
+      } else if (g.self?.o) {
+        g.fin = g.fin?.o
+          ? { ...g.fin, d: g.fin.d || '29.12.2026', saved: true }
+          : { o: g.self.o, n: g.self.n, fact: g.self.fact ?? null, cm: GOAL_EV_CM[0], d: '29.12.2026', saved: true };
+      }
     });
     this.goals.set(list);
   }
 
-  /** оценки участников (glGvEvs): в итоге — все, на оценке заказчиков — кроме моей и последнего из 3+ */
+  /** оценки участников (glGvEvs): в итоге — все; в «Периоде оценки» — остальные заказчики, кроме руководителя */
   private evs(g: ProtoGoal, stage: GoalStage): void {
     g.evs = g.evs || {};
     const L = goalPeople(g).filter((p) => p.role !== 'Исполнитель'), me = goalMyEvaluator(L);
     const demo = (p: GoalPerson, i: number, o: string): GoalMark => ({
-      o, n: goalLetterCap(o), fact: null, cm: GOAL_EV_CM[i % GOAL_EV_CM.length], d: '0' + (5 + i) + '.01.2027',
+      o, n: goalLetterCap(o), fact: null, cm: GOAL_EV_CM[i % GOAL_EV_CM.length], d: '0' + (5 + i) + '.01.2027', saved: true,
       docs: i % 2 ? [] : [{ id: 'ev' + g.id + i, name: 'Подтверждение результата.pdf', size: 126000, st: 'ok', date: '0' + (5 + i) + '.01.2027', by: shortFio(p.n) }],
     });
     if (stage === 'fin')
@@ -261,7 +308,7 @@ export class GoalsStore {
       });
     if (stage === 'cust')
       L.forEach((p, i) => {
-        if (p !== me && !g.evs![p.n] && !(L.length > 2 && i === L.length - 1) && !(g.evsD || {})[p.n]) {
+        if (p !== me && !g.evs![p.n] && !(g.evsD || {})[p.n]) {
           g.evs![p.n] = demo(p, i, 'BAB'[i % 3]);
           (g.evsD = g.evsD || {})[p.n] = 1;
         }
@@ -273,7 +320,7 @@ export class GoalsStore {
     const L = goalPeople(g).filter((p) => p.role !== 'Исполнитель');
     if (!L.length || !L.every((p) => g.evs?.[p.n]?.o)) return;
     const fo = goalAvgLetter(L.map((p) => [g.evs![p.n].o, +(p.w ?? 0) || 1]));
-    g.fin = { o: fo, n: goalLetterCap(fo) };
+    g.fin = { ...(g.fin || {}), o: fo, n: goalLetterCap(fo), saved: g.fin?.saved ?? false };
   }
 }
 

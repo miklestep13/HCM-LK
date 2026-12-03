@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, computed, inject, input, signal } from '@angular/core';
 import { DemoState } from '../../../core/demo/demo-state.service';
-import { GoalsStore, goalFinal, goalForm, goalLevel, goalNum, goalResult, goalType, goalUnit } from '../../../core/demo/goals-store.service';
+import { GoalsStore, goalEvalPhase, goalFinal, goalForm, goalLevel, goalNum, goalResult, goalType, goalUnit } from '../../../core/demo/goals-store.service';
 import { NavService } from '../../../core/navigation/nav.service';
 import { MY_GOAL_LIST } from '../../../data/goals.data';
 import { shortFio } from '../../../data/org.data';
@@ -134,8 +134,14 @@ export class MygoallistTable {
     return g.current && s === 'draft';
   }
   protected canRate(g: GoalListRow): boolean {
+    if (!g.current) return false;
     const s = this.demo.goalStage();
-    return g.current && (s === 'self' || (s === 'cust' && g.kind === 'txt'));
+    const raw = this.goals.goals().find((x) => x.id === g.id);
+    if (!raw || raw.st === 'hold') return false;
+    const ph = goalEvalPhase(raw);
+    if (s === 'self') return ph === 'self';
+    if (s === 'cust') return ph === 'wait';
+    return false;
   }
   protected rateLabel(g: GoalListRow): string {
     return this.demo.goalStage() === 'self' && g.rated ? 'Изменить оценку' : 'Оценить';
@@ -148,7 +154,7 @@ export class MygoallistTable {
       return n;
     });
   }
-  protected open(g: GoalListRow, mode: 'view' | 'edit' = 'view'): void {
+  protected open(g: GoalListRow, mode: 'view' | 'grade' = 'view'): void {
     const q: Record<string, string> = { gl: g.id, mode, ev: this.demo.goalStage() };
     if (this.hr()) q['hr'] = '1';
     this.nav.go('mygoalview', q);

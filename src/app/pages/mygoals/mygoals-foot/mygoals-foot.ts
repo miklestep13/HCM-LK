@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject } from '@angular/core';
-import { goalForm, goalMyEvaluator, goalPeople } from '../../../core/demo/goals-store.service';
+import { goalEvalPhase } from '../../../core/demo/goals-store.service';
 import { MAP_ME } from '../../../data/goals.data';
 import { GoalStage } from '../../../interface/goal';
 import { ConfirmService } from '../../../shared/ui/confirm/confirm.service';
@@ -40,16 +40,11 @@ export class MygoalsFoot {
   /** кому уходит карта — руководитель в дательном падеже, как в прототипе */
   private readonly mgr = MAP_ME.mgr;
 
-  protected readonly selfDone = computed(() => this.s.list().filter((g) => g.self).length);
+  protected readonly selfDone = computed(() => this.s.list().filter((g) => !!g.self?.o).length);
   protected readonly selfReady = computed(() => !!this.s.list().length && this.selfDone() === this.s.list().length);
-  /** на оценке заказчиков количественные и бинарные оценены автоматически; качественные — когда сохранена моя оценка */
+  /** завершенные цели в периоде оценки */
   protected readonly custDone = computed(
-    () =>
-      this.s.list().filter((g) => {
-        if (goalForm(g).kind !== 'txt') return true;
-        const me = goalMyEvaluator(goalPeople(g).filter((p) => p.role !== 'Исполнитель'));
-        return !!(me && g.evs?.[me.n]?.saved);
-      }).length,
+    () => this.s.list().filter((g) => goalEvalPhase(g) === 'done').length,
   );
   protected readonly custReady = computed(() => !!this.s.list().length && this.custDone() === this.s.list().length);
 

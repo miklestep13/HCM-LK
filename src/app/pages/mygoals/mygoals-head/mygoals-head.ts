@@ -87,16 +87,17 @@ export class MygoalsHead {
     if (!L.length || !L.every((g) => g.self?.o)) return '';
     return goalAvgLetter(L.map((g) => [g.self!.o, +(g.w ?? 0) || 0]));
   });
-  /** «Итог» — по итоговым оценкам (средняя с учетом весов) */
+  /** «Итог» — по подтвержденным итоговым оценкам (средняя с учетом весов) */
   protected readonly total = computed(() => {
     const L = this.s.list(), st = this.s.stage();
     if (!L.length) return '';
-    if (st === 'fin' && L.every((g) => g.fin?.o)) return goalAvgLetter(L.map((g) => [g.fin!.o, +(g.w ?? 0) || 0]));
+    if ((st === 'fin' || st === 'cust' || st === 'self') && L.every((g) => g.fin?.o && (g.fin.saved || st === 'fin')))
+      return goalAvgLetter(L.map((g) => [g.fin!.o, +(g.w ?? 0) || 0]));
     return '';
   });
-  /** закрытые цели — статус «Оценена» (как бейдж в списке) */
+  /** закрытые цели — статус «Завершено» (как бейдж в списке) */
   protected readonly doneN = computed(
-    () => this.s.list().filter((g) => goalState(g, this.s.stage())[1] === 'Оценена').length,
+    () => this.s.list().filter((g) => goalState(g, this.s.stage())[1] === 'Завершено').length,
   );
   protected readonly totalN = computed(() => this.s.list().length);
   protected readonly progress = computed(() =>

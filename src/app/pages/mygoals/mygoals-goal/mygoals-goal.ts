@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, input, signal } from '@angular/core';
 import {
+  goalEvalPhase,
+  goalFinal,
   goalForm,
   goalGroup,
   goalLevel,
@@ -71,22 +73,22 @@ export class MygoalsGoal {
   protected readonly draft = computed(() => goalStatusOf(this.s.stage()) === 'draft');
   /** самооценка и итоговая — с этапа самооценки (пустое значение — «—», поля не прячем) */
   protected readonly showSelf = computed(() => ['self', 'cust', 'fin'].includes(this.s.stage()));
-  /** кнопка оценки: самооценка, на оценке заказчиков — только у качественной */
+  /** подтвержденная итоговая оценка */
+  protected readonly finalMark = computed(() => goalFinal(this.goal()));
+  /** кнопка проставления оценки: самооценка — только исполнитель на фазе «Самооценка»; итог/заказчик — на фазе «Ожидание итоговой оценки» */
   protected readonly canRate = computed(() => {
-    const st = this.s.stage();
-    if (this.goal().st === 'hold') return false;
-    return (st === 'self' || st === 'cust') && (st !== 'cust' || this.F().kind === 'txt');
-  });
-  protected readonly rateTitle = computed(() => {
-    const g = this.goal();
-    if (this.s.stage() === 'cust') return g.evs && Object.values(g.evs).some((a) => a.saved) ? 'Изменить оценку' : 'Оценить';
-    return g.self ? 'Изменить самооценку' : 'Оценить';
+    const st = this.s.stage(), g = this.goal();
+    if (g.st === 'hold') return false;
+    const ph = goalEvalPhase(g);
+    if (st === 'self') return ph === 'self';
+    if (st === 'cust') return ph === 'wait';
+    return false;
   });
   /** факт. результат: у количественной — фактическое значение, у бинарной — «Выполнено / Не выполнено» */
   protected readonly fact = computed(() => {
     const F = this.F();
     if (F.kind === 'str') {
-      const A = this.goal().fin?.o ? this.goal().fin : this.goal().self;
+      const A = this.goal().fin?.saved ? this.goal().fin : this.goal().self;
       return A?.o ? (A.o === 'A' ? 'Выполнено' : 'Не выполнено') : '';
     }
     return this.result();
@@ -98,7 +100,7 @@ export class MygoalsGoal {
   /** список участников при наведении на аватарки */
   protected readonly pop = signal<HTMLElement | null>(null);
 
-  protected open(mode: 'view' | 'edit' = 'view'): void {
+  protected open(mode: 'view' | 'grade' = 'view'): void {
     const q: Record<string, string> = { gl: this.goal().id, mode, ev: this.s.demo.goalStage() };
     if (this.s.hr()) q['hr'] = '1';
     this.nav.go('mygoalview', q);

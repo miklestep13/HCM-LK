@@ -232,7 +232,7 @@ export const IPR_STATUS_TONE: Record<IprStatus, Tone> = {
 /** подписи статусов (внутренние ключи не меняются) */
 export const IPR_STATUS_LABEL: Partial<Record<IprStatus, string>> = { Аттестация: 'Оценка эксперта' };
 /** цвет статуса плана в виджете «ИПР» (обзор, бланк аттестации) */
-export const IPR_WIDGET_TONE: Record<string, Tone> = { Выполнено: 'ok', Утверждено: 'ok', 'На согласовании': 'warn', Просрочено: 'dg' };
+export const IPR_WIDGET_TONE: Record<string, Tone> = { Выполнено: 'ok', Утверждено: 'info', 'На согласовании': 'warn', Просрочено: 'dg' };
 
 /** справочник компетенций для выбора в ИПР */
 export const IPR_COMP_CATALOG: IprCatComp[] = [

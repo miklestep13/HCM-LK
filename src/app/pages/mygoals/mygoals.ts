@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, ViewEncapsulation, effect, inject, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, ViewEncapsulation, effect, inject, input, untracked } from '@angular/core';
 import { DevPanelService } from '../../core/layout/dev-panel/dev-panel.service';
 import { GOAL_STAGES } from '../../interface/goal';
 import { PageHead } from '../../shared/ui/page-head/page-head';
@@ -31,6 +31,7 @@ import { MygoalsState } from './mygoals.state';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Mygoals implements OnDestroy {
+  readonly ev = input('');
   protected readonly s = inject(MygoalsState);
   private readonly unregister = inject(DevPanelService).register(
     {
@@ -51,6 +52,21 @@ export class Mygoals implements OnDestroy {
   );
 
   constructor() {
+    effect(() => {
+      const ev = this.ev();
+      if (!ev) return;
+      untracked(() => {
+        if (ev === 'self') {
+          this.s.demo.goalRole.set('emp');
+          this.s.demo.goalStage.set('self');
+        } else if (ev === 'cust') {
+          this.s.demo.goalRole.set('mgr');
+          this.s.demo.goalStage.set('cust');
+        } else if (ev === 'draft' || ev === 'plan' || ev === 'fin') {
+          this.s.demo.goalStage.set(ev);
+        }
+      });
+    });
     // демо-данные этапа: самооценки, оценки участников, итог
     effect(() => {
       const st = this.s.stage();

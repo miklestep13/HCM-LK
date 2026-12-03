@@ -351,6 +351,12 @@
 :where(.pg-mygoalview) .c.ipisl {
   padding: 16px 24px;
 }
+:where(.pg-mygoalview) .c.ipisl.glgradef {
+  position: sticky;
+  bottom: 16px;
+  z-index: 10;
+  margin-top: 16px;
+}
 :where(.pg-mygoalview) .c.ipisl .ipff {
   margin-top: 0px;
 }
@@ -1290,6 +1296,9 @@
   display: inline-flex;
   justify-content: flex-end;
   width: 100%;
+}
+.pg-mygoalview .gvrtbl .bdg {
+  white-space: nowrap;
 }
 .pg-mygoalview .gvrtbl .bdg.info {
   background: var(--q-primary-50);
