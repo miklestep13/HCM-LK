@@ -3,7 +3,9 @@ import {
   Component,
   ViewEncapsulation,
   computed,
+  effect,
   inject,
+  untracked,
 } from '@angular/core';
 import { Card } from '../../../shared/ui/card/card';
 import { ListItem } from '../../../shared/ui/list-item/list-item';
@@ -11,22 +13,19 @@ import { StatCell } from '../../../shared/ui/stat-cell/stat-cell';
 import { PlanSummary } from '../../../widgets/plan-summary/plan-summary';
 import { NavService } from '../../../core/navigation/nav.service';
 import { DemoState } from '../../../core/demo/demo-state.service';
-import { GOAL_PERIOD, MY_GOALS } from '../../../data/goals.data';
-import { GOAL_STAGES, Goal, GoalItemStatus, Grade, goalStatusOf } from '../../../interface/goal';
+import {
+  GoalsStore,
+  goalAvgLetter,
+  goalOrder,
+  goalState,
+} from '../../../core/demo/goals-store.service';
+import { GOAL_STAGES, Grade, ProtoGoal, goalStatusOf } from '../../../interface/goal';
 import { BadgeData, Tone } from '../../../interface/common';
-import { gradeLabel, weightedGrade } from '../../../data/grades';
-
-/** тон бейджа статуса цели — как goalState в карте */
-const STATUS_TONE: Record<GoalItemStatus, Tone> = {
-  Черновик: '',
-  Исполнение: 'info',
-  Оценка: 'warn',
-  Оценена: 'ok',
-};
+import { gradeLabel } from '../../../data/grades';
 
 /**
- * Блок «Карта целей»: шапка карты (период, этап, прогресс как у ИПР) и перечень целей со статусами.
- * До этапа «Итог» — список целей со сроками; в «Итоге» — только итоговая оценка по карте.
+ * Блок «Карта целей» на главной: шапка карты (период, статус, прогресс по целям в статусе «Завершено»)
+ * и перечень целей из GoalsStore, синхронизированный со статусом карты целей.
  */
 @Component({
   selector: 'app-home-goals',
@@ -40,30 +39,42 @@ const STATUS_TONE: Record<GoalItemStatus, Tone> = {
 export class HomeGoals {
   protected readonly nav = inject(NavService);
   private readonly demo = inject(DemoState);
-  protected readonly period = GOAL_PERIOD;
-  protected readonly goals = MY_GOALS;
+  private readonly store = inject(GoalsStore);
+  protected readonly period = this.store.period;
+  protected readonly goals = computed(() => goalOrder(this.store.current()));
   protected readonly stage = computed(() =>
     GOAL_STAGES.find((s) => s.value === goalStatusOf(this.demo.goalStage()))!,
   );
   protected readonly isFinal = computed(() => this.demo.goalStage() === 'fin');
-  protected readonly doneN = computed(() => this.goals.filter((g) => g.status === 'Оценена').length);
+  /** прогресс двигается только по целям в статусе «Завершено» */
+  protected readonly doneN = computed(
+    () => this.goals().filter((g) => goalState(g, this.demo.goalStage())[1] === 'Завершено').length,
+  );
   protected readonly progress = computed(() =>
-    this.goals.length ? Math.round((this.doneN() / this.goals.length) * 100) : 0,
+    this.goals().length ? Math.round((this.doneN() / this.goals().length) * 100) : 0,
   );
   protected readonly progressTone = computed<Tone>(() =>
-    this.doneN() === this.goals.length && this.goals.length ? 'ok' : '',
+    this.doneN() === this.goals().length && this.goals().length ? 'ok' : '',
   );
   protected readonly caption = computed(
-    () => 'Закрыто ' + this.doneN() + ' из ' + this.goals.length + ' целей',
+    () => 'Закрыто ' + this.doneN() + ' из ' + this.goals().length + ' целей',
   );
-  protected readonly finalGrade = computed<Grade>(() =>
-    weightedGrade(this.goals.map((g) => [g.finalGrade ?? 'B', g.weight ?? 0])),
-  );
+  protected readonly finalGrade = computed<Grade | ''>(() => {
+    const L = this.goals();
+    if (!L.length || !L.every((g) => g.fin?.o)) return '';
+    return goalAvgLetter(L.map((g) => [g.fin!.o, +(g.w ?? 0) || 0])) as Grade;
+  });
   protected readonly gradeLabel = gradeLabel;
 
-  protected badgeOf(g: Goal): BadgeData | null {
-    const text = g.status;
-    if (!text) return null;
-    return { text, tone: STATUS_TONE[text] };
+  constructor() {
+    effect(() => {
+      const st = this.demo.goalStage();
+      untracked(() => this.store.prepare(st));
+    });
+  }
+
+  protected badgeOf(g: ProtoGoal): BadgeData {
+    const [tone, text] = goalState(g, this.demo.goalStage());
+    return { text, tone };
   }
 }
