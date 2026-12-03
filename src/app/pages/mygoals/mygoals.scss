@@ -199,6 +199,9 @@
 .pg-mygoals .kpis.k4 {
   grid-template-columns: repeat(4, 1fr);
 }
+.pg-mygoals .kpis.k5 {
+  grid-template-columns: repeat(5, 1fr);
+}
 .pg-mygoals .kpis .rst .v {
   font: var(--q-font-ui-headline-2);
   color: var(--black);
@@ -211,7 +214,8 @@
   flex-wrap: wrap;
 }
 @media (max-width: 1200px) {
-.pg-mygoals .kpis.k4 {
+.pg-mygoals .kpis.k4,
+.pg-mygoals .kpis.k5 {
   grid-template-columns: repeat(2, 1fr);
 }
 }
@@ -458,7 +462,8 @@
   gap: 8px;
 }
 @media (max-width: 1024px) {
-.pg-mygoals .kpis.k4.glhk {
+.pg-mygoals .kpis.k4.glhk,
+.pg-mygoals .kpis.k5.glhk {
   grid-template-columns: repeat(2, minmax(0px, 1fr));
 }
 }
