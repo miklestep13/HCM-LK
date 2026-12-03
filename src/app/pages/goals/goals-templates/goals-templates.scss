@@ -1,0 +1,257 @@
+/* Страница «Шаблоны целей» (pg-goals-templates) — перенос вкладки glTpls в стиле Q.HCM */
+
+.pg-goals-templates .gt-bar {
+  margin-bottom: 16px;
+}
+
+.pg-goals-templates .gt-bar .ftbar {
+  border-bottom: 0;
+}
+
+.pg-goals-templates .gltg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pg-goals-templates .gltc {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pg-goals-templates .gltch {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pg-goals-templates .gltct {
+  flex: 1;
+  min-width: 0;
+}
+
+.pg-goals-templates .gltct b {
+  font: var(--q-font-ui-headline-3);
+  display: block;
+  color: var(--t1);
+}
+
+.pg-goals-templates .gltct small {
+  font: var(--q-font-ui-description-1);
+  color: var(--t3);
+  display: block;
+  margin-top: 2px;
+}
+
+.pg-goals-templates .gltch .actb {
+  flex-shrink: 0;
+}
+
+/* цветная плашка иконки направления (.rpi прототипа) */
+.pg-goals-templates .rpi {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.pg-goals-templates .rpi svg {
+  width: 19px;
+  height: 19px;
+}
+
+.pg-goals-templates .rpi.ppl {
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+
+.pg-goals-templates .rpi.pay {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.pg-goals-templates .rpi.rec {
+  background: var(--warn-bg);
+  color: var(--q-warning-700);
+}
+
+.pg-goals-templates .rpi.edu {
+  background: var(--q-badge-violet-bg);
+  color: var(--q-primary-300);
+}
+
+.pg-goals-templates .rpi.eng {
+  background: var(--q-error-50);
+  color: var(--dg);
+}
+
+/* список показателей внутри карточки */
+.pg-goals-templates .gltkr {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pg-goals-templates .gltkr > div {
+  font: var(--q-font-ui-description-1);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--s1);
+  border-radius: 8px;
+  color: var(--t1);
+}
+
+.pg-goals-templates .gltkr small {
+  color: var(--t3);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* блок метаданных (.bkpi прототипа) */
+.pg-goals-templates .bkpi {
+  font: var(--q-font-ui-body-2);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  background: var(--s1);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: auto;
+}
+
+.pg-goals-templates .bkpi span {
+  color: var(--grey);
+}
+
+.pg-goals-templates .bkpi b {
+  color: var(--t1);
+  font-weight: 600;
+}
+
+.pg-goals-templates .gltc .btn.blk {
+  width: 100%;
+  justify-content: center;
+}
+
+/* нижняя справка */
+.pg-goals-templates .gt-note {
+  margin-top: 16px;
+}
+
+.pg-goals-templates .gt-note .cb {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+/* пустое состояние */
+.pg-goals-templates .gt-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 40px 24px;
+}
+
+.pg-goals-templates .gt-empty .wipi {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--blue-bg);
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+}
+
+.pg-goals-templates .gt-empty .wipi svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pg-goals-templates .gt-empty b {
+  font: var(--q-font-ui-headline-3);
+  color: var(--t1);
+}
+
+.pg-goals-templates .gt-empty small {
+  font: var(--q-font-ui-body-2);
+  color: var(--t3);
+  max-width: 420px;
+}
+
+/* меню действий «⋯» */
+.pg-goals-templates .gt-menu {
+  min-width: 180px;
+}
+
+.pg-goals-templates .gt-menu .foi.dng {
+  color: var(--dg);
+}
+
+/* сайдбар назначения типовой цели */
+.pg-goals-templates .gt-asg {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pg-goals-templates .cusum {
+  font: var(--q-font-ui-body-2);
+  background: var(--s1);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--t2);
+}
+
+.pg-goals-templates .cusum b {
+  color: var(--black);
+}
+
+.pg-goals-templates .gt-ppl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.pg-goals-templates .gt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  border-radius: 999px;
+  background: var(--white);
+  border: 1px solid var(--stroke);
+  font: var(--q-font-ui-description-1);
+  color: var(--t1);
+}
+
+.pg-goals-templates .gt-pill .av {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.pg-goals-templates .gt-pill.gt-more {
+  padding: 3px 10px;
+  color: var(--t3);
+}
+
+@media (max-width: 1000px) {
+  .pg-goals-templates .gltg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .pg-goals-templates .gltg {
+    grid-template-columns: 1fr;
+  }
+}

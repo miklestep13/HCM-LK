@@ -1,11 +1,13 @@
+import { Tone } from './common';
+
 /** Этап карты целей (как в прототипе) */
 export type GoalStage = 'draft' | 'appr' | 'plan' | 'self' | 'wait' | 'cust' | 'fin';
 
 /** Статус карты целей — то, что видит пользователь */
 export type GoalStatus = 'draft' | 'plan' | 'eval' | 'fin';
-export const GOAL_STAGES: { value: GoalStatus; label: string; tone: '' | 'ok' | 'warn' }[] = [
+export const GOAL_STAGES: { value: GoalStatus; label: string; tone: Tone }[] = [
   { value: 'draft', label: 'Заведение целей', tone: '' },
-  { value: 'plan', label: 'Утверждено', tone: 'ok' },
+  { value: 'plan', label: 'Утверждено', tone: 'info' },
   { value: 'eval', label: 'Период оценки', tone: 'warn' },
   { value: 'fin', label: 'Завершена', tone: 'ok' },
 ];
@@ -174,3 +176,80 @@ export interface GoalTemplate {
   cr?: string;
   upd?: string;
 }
+
+/** Тип периода процедуры целеполагания */
+export type GoalProcedurePeriodType = 'Годовая' | 'Полугодовая' | 'Квартальная';
+
+/** Статус процедуры целеполагания */
+export type GoalProcedureStatus = 'active' | 'done' | 'draft';
+
+/** Этап процедуры целеполагания */
+export interface GoalProcedureStage {
+  name: string;
+  from: string;
+  to: string;
+}
+
+/** Процедура целеполагания в сезоне (GL_CYC прототипа) */
+export interface GoalProcedure {
+  id: string;
+  name: string;
+  periodType: GoalProcedurePeriodType;
+  from: string;
+  to: string;
+  status: GoalProcedureStatus;
+  /** охват, % */
+  coverage: number;
+  /** число участников */
+  people: number;
+  /** число целей в процедуре (для подписи и модалки перевода этапа) */
+  goalsCount: number;
+  /** число целей с незаполненными данными (предупреждение при переводе этапа) */
+  badGoalsCount?: number;
+  /** этапы процедуры */
+  stages?: GoalProcedureStage[];
+  /** индекс активного этапа (вычисляется по дате или сдвигается вручную) */
+  stageIndex?: number;
+  /** итоги завершенной процедуры: [выполнено, частично, не выполнено] */
+  results?: [number, number, number];
+}
+
+/** Сезон целеполагания (GL_SEASON прототипа) */
+export interface GoalSeason {
+  id: string;
+  name: string;
+  from: string;
+  to: string;
+  procIds: string[];
+}
+
+/** Показатель типовой цели (GL_TPL.krs прототипа) */
+export interface GoalTypicalKr {
+  title: string;
+  /** bin — да/нет, pct — %, num — число, task — задачи/встречи */
+  mode: 'bin' | 'pct' | 'num' | 'task';
+  start: number;
+  goal: number;
+  unit: string;
+}
+
+/** Направление типовой цели */
+export type GoalTypicalFunc = 'HR' | 'Продажи' | 'Адаптация' | 'Разработка' | 'Финансы';
+
+/** Типовая цель / шаблон цели (GL_TPL прототипа) */
+export interface GoalTypicalTemplate {
+  id: string;
+  title: string;
+  func: GoalTypicalFunc;
+  weight: number;
+  group: string;
+  audience: string;
+  author: string;
+  uses: number;
+  archived?: boolean;
+  krs: GoalTypicalKr[];
+}
+
+/** Режим выбора получателей при назначении типовой цели */
+export type GoalTypicalAssignMode = 'emp' | 'unit' | 'pos' | 'all';
+

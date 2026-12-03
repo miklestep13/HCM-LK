@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, input, signal } from '@angular/core';
 import {
+  goalEvalPhase,
   goalFinal,
   goalForm,
   goalGroup,
@@ -25,7 +26,7 @@ import { MygoalsState } from '../mygoals.state';
 /**
  * Карточка цели в карте (glAccCard): название и состояние цели (черновик / исполнение / оценка / оценена / отложено), описание,
  * вес (в черновике — поле со степпером), план. и факт. результат (у количественной — оба, у бинарной — только факт, у качественной — нет;
- * план меняется только в форме цели), итоговая оценка;
+ * план меняется только в форме цели), самооценка и итоговая оценка;
  * внизу — иконками тип, уровень, группа, тип измерения, срок (подпись — во всплывающей подсказке) и заказчики «Фамилия И. О.» через запятую (при наведении — список с ролями и весами). Справа — действия этапа.
  */
 @Component({
@@ -58,7 +59,6 @@ export class MygoalsGoal {
     const v = F.plan ?? F.vals?.[2];
     return v == null || v === '' ? '' : goalNum(+String(v).replace(',', '.')) + (F.u === '%' ? '%' : F.u ? ' ' + goalUnit(F.u) : '');
   });
-  protected readonly final = computed(() => goalFinal(this.goal()));
   protected readonly people = computed(() => goalPeople(this.goal()));
   /** заказчики цели (все, кроме исполнителя): «Федорова Ю. С., Громов И. С.» */
   protected readonly customers = computed(
@@ -71,25 +71,25 @@ export class MygoalsGoal {
   /** самооценка видна с этапа самооценки */
   /** «Заведение целей» (черновик или на утверждении) — фактического результата еще нет */
   protected readonly draft = computed(() => goalStatusOf(this.s.stage()) === 'draft');
+  /** самооценка и итоговая — с этапа самооценки (пустое значение — «—», поля не прячем) */
   protected readonly showSelf = computed(() => ['self', 'cust', 'fin'].includes(this.s.stage()));
-  protected readonly showFin = computed(() => ['cust', 'fin'].includes(this.s.stage()));
-  /** кнопка оценки: самооценка, на оценке заказчиков — только у качественной */
+  /** подтвержденная итоговая оценка */
+  protected readonly finalMark = computed(() => goalFinal(this.goal()));
+  /** кнопка проставления оценки: самооценка — только исполнитель на фазе «Самооценка»; итог/заказчик — на фазе «Ожидание итоговой оценки» */
   protected readonly canRate = computed(() => {
-    const st = this.s.stage();
-    if (this.goal().st === 'hold') return false;
-    return (st === 'self' || st === 'cust') && (st !== 'cust' || this.F().kind === 'txt');
-  });
-  protected readonly rateTitle = computed(() => {
-    const g = this.goal();
-    if (this.s.stage() === 'cust') return g.evs && Object.values(g.evs).some((a) => a.saved) ? 'Изменить оценку' : 'Оценить';
-    return g.self ? 'Изменить самооценку' : 'Оценить';
+    const st = this.s.stage(), g = this.goal();
+    if (g.st === 'hold') return false;
+    const ph = goalEvalPhase(g);
+    if (st === 'self') return ph === 'self';
+    if (st === 'cust') return ph === 'wait';
+    return false;
   });
   /** факт. результат: у количественной — фактическое значение, у бинарной — «Выполнено / Не выполнено» */
   protected readonly fact = computed(() => {
     const F = this.F();
     if (F.kind === 'str') {
-      const A = this.final();
-      return A ? (A.o === 'A' ? 'Выполнено' : 'Не выполнено') : '';
+      const A = this.goal().fin?.saved ? this.goal().fin : this.goal().self;
+      return A?.o ? (A.o === 'A' ? 'Выполнено' : 'Не выполнено') : '';
     }
     return this.result();
   });
@@ -100,7 +100,7 @@ export class MygoalsGoal {
   /** список участников при наведении на аватарки */
   protected readonly pop = signal<HTMLElement | null>(null);
 
-  protected open(mode: 'view' | 'edit' = 'view'): void {
+  protected open(mode: 'view' | 'grade' = 'view'): void {
     const q: Record<string, string> = { gl: this.goal().id, mode, ev: this.s.demo.goalStage() };
     if (this.s.hr()) q['hr'] = '1';
     this.nav.go('mygoalview', q);

@@ -51,6 +51,8 @@ export const ANGULAR_PAGES: Record<string, string> = {
   adapttplnew: '/adapttplnew',
   mygoalview: '/mygoalview',
   goals: '/goals',
+  goalseasons: '/goalseasons',
+  goaltpls: '/goaltpls',
   mygoalnew: '/mygoalnew',
   course: '/course',
   program: '/program',

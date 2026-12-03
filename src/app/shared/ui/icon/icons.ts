@@ -118,6 +118,8 @@ export const ICONS: Record<string, string> = {
   qSlider: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h12"/><circle cx="9.6" cy="8" r="2" fill="currentColor" stroke="none"/></svg>',
   qFile: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 1.8H4.4a1.4 1.4 0 0 0-1.4 1.4v9.6a1.4 1.4 0 0 0 1.4 1.4h7.2a1.4 1.4 0 0 0 1.4-1.4V5.6L9.2 1.8Z"/><path d="M9.2 1.8v3.8H13M8 11.4V7.6M6.4 9.2 8 7.6l1.6 1.6"/></svg>',
   star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>',
+  starOut:
+    '<svg viewBox="0 0 16 16" fill="none"><path d="m8 2.2 1.8 3.7 4 .6-2.9 2.8.7 4L8 11.4l-3.6 1.9.7-4-2.9-2.8 4-.6L8 2.2Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   grip: '<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="4" r="1.2"/><circle cx="10" cy="4" r="1.2"/><circle cx="6" cy="8" r="1.2"/><circle cx="10" cy="8" r="1.2"/><circle cx="6" cy="12" r="1.2"/><circle cx="10" cy="12" r="1.2"/></svg>',
   stepUp:
     '<svg viewBox="0 0 12 12" fill="none"><path d="M3.2 7.4 6 4.6l2.8 2.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -133,6 +135,8 @@ export const ICONS: Record<string, string> = {
     '<svg viewBox="0 0 16 16" fill="none"><path d="M13.4 7.6 8.2 12.8a3.3 3.3 0 0 1-4.7-4.7l5.4-5.4a2.2 2.2 0 0 1 3.1 3.1L6.7 11.1a1.1 1.1 0 0 1-1.6-1.6l4.8-4.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
   refresh:
     '<svg viewBox="0 0 16 16" fill="none"><path d="M13.2 8A5.2 5.2 0 0 1 4 11.3M2.8 8A5.2 5.2 0 0 1 12 4.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path><path d="M12.6 2.4v2.6H10M3.4 13.6V11H6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+  stats:
+    '<svg viewBox="0 0 16 16" fill="none"><path d="M2.4 2.4v10a1.2 1.2 0 0 0 1.2 1.2h10M5.6 10.8V8.6M8.8 10.8V4.4M12 10.8V6.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
   userXs:
     '<svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="4.6" r="2.4" stroke="currentColor" stroke-width="1.3"></circle><path d="M2.2 12.2a4.8 4.8 0 0 1 9.6 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path></svg>',
   book:

@@ -203,6 +203,65 @@
   flex-direction: column;
   gap: 20px;
 }
+/* метастрока сразу под заголовком: «Тип: … · Уровень: … · Группа: … · Период: …» — серым; отступ от заголовка 12px; «·» с 4px с каждой стороны */
+:where(.pg-mygoalview) .glvhd .glvtit {
+  margin-bottom: 12px;
+}
+:where(.pg-mygoalview) .glvmeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0;
+  row-gap: 4px;
+  margin: 0 0 16px;
+  font: var(--q-font-ui-body-2);
+  color: var(--t3);
+}
+:where(.pg-mygoalview) .glvmeta > span + span::before {
+  content: '·';
+  margin: 0 4px;
+  color: var(--t3);
+}
+/* 4 серые плашки KPI (как .q-ohead .ohk) */
+:where(.pg-mygoalview) .glvkpi {
+  display: flex;
+  gap: 12px;
+}
+:where(.pg-mygoalview) .glvk {
+  flex: 1 1 0;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--s1);
+}
+:where(.pg-mygoalview) .glvk > .l {
+  font: var(--q-font-ui-description-1);
+  color: var(--t3);
+}
+:where(.pg-mygoalview) .glvk > b {
+  font: var(--q-font-ui-headline-3);
+  color: var(--t1);
+}
+:where(.pg-mygoalview) .glvk > .glsv {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--q-font-ui-headline-3);
+  color: var(--t1);
+  min-height: 0;
+}
+@media (max-width: 900px) {
+  :where(.pg-mygoalview) .glvkpi {
+    flex-wrap: wrap;
+  }
+  :where(.pg-mygoalview) .glvk {
+    flex: 1 1 calc(50% - 12px);
+    min-width: 160px;
+  }
+}
 :where(.pg-mygoalview) .glvkv {
   font: var(--q-font-ui-body-2);
   color: var(--t1);
@@ -291,6 +350,12 @@
 }
 :where(.pg-mygoalview) .c.ipisl {
   padding: 16px 24px;
+}
+:where(.pg-mygoalview) .c.ipisl.glgradef {
+  position: sticky;
+  bottom: 16px;
+  z-index: 10;
+  margin-top: 16px;
 }
 :where(.pg-mygoalview) .c.ipisl .ipff {
   margin-top: 0px;
@@ -616,9 +681,19 @@
   height: 52px;
   min-height: 52px;
 }
-:where(.pg-mygoalview) .fld.flt.on > .numin .fin,
-:where(.pg-mygoalview) .fld.flt.on > .numin .nusf {
+/* единица рядом со значением: у float-поля fin получает padding-top 20px; у input глиф ниже, чем у span — nusf чуть ниже и без flex-center */
+:where(.pg-mygoalview) .fld.flt.on > .numin .fin {
   padding-top: 20px;
+}
+:where(.pg-mygoalview) .fld.flt > .numin .nusf {
+  display: block;
+  align-self: stretch;
+  box-sizing: border-box;
+  line-height: 18px;
+  padding-top: 0;
+}
+:where(.pg-mygoalview) .fld.flt.on > .numin .nusf {
+  padding-top: 26px; /* визуально вровень с цифрой в .fin (браузерный внутренний отступ input) */
 }
 :where(.pg-mygoalview) .fld.flt > .numin {
   height: 54px;
@@ -1217,24 +1292,155 @@
   font: var(--q-font-ui-description-1);
   color: var(--t3);
 }
-/* сайдбар оценки */
-.pg-mygoalview .gvrdf .gvrdh {
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--q-content-border-secondary);
+.pg-mygoalview .gvrtbl td:last-child .acts {
+  display: inline-flex;
+  justify-content: flex-end;
+  width: 100%;
 }
-.pg-mygoalview .gvrdf .gvrauto {
+.pg-mygoalview .gvrtbl .bdg {
+  white-space: nowrap;
+}
+.pg-mygoalview .gvrtbl .bdg.info {
+  background: var(--q-primary-50);
+  color: var(--q-primary-700);
+}
+/* сайдбар оценки — как бланк аттестации (attncard-rate-form) */
+.pg-mygoalview .iprun {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pg-mygoalview .iprun .afrv {
+  margin: 0;
+}
+.pg-mygoalview .iprun .afrv + .ipfrm {
+  margin-top: 8px;
+}
+.pg-mygoalview .iprun .afrv .clbseg {
+  margin-top: 6px;
+}
+.pg-mygoalview .iprun > .afrv:has(.clbseg) {
+  margin-top: -2px;
+}
+.pg-mygoalview .drwb .frm.ipfrm {
+  grid-template-columns: 1fr;
+}
+/* сайдбар оценки — обычная ширина drawer (440), не 760 как шкала в бланке */
+.pg-mygoalview .drw .afrs {
+  font: var(--q-font-ui-headline-3);
+  color: var(--q-content-text);
+  margin: 12px 0 -4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pg-mygoalview .iprun > .afrs:first-child {
+  margin-top: 0;
+}
+.pg-mygoalview .afrs .glsrcol {
+  margin-left: -8px;
+  width: 28px;
+  height: 28px;
+}
+.pg-mygoalview .afrs .glsrcol svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 150ms;
+}
+.pg-mygoalview .afrs.cold .glsrcol svg {
+  transform: rotate(-90deg);
+}
+.pg-mygoalview .glsrsc .tbl td,
+.pg-mygoalview .glsrsc .tbl th {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.pg-mygoalview .glsrsc tr.on td {
+  background: var(--q-primary-50);
+}
+.pg-mygoalview .glsrsc .clbg {
+  width: 24px;
+  height: 24px;
+}
+.pg-mygoalview .glsrw .glsct {
+  margin-top: -14px;
+}
+.pg-mygoalview .afrst {
+  margin-top: 0;
+}
+.pg-mygoalview .afrst .tw {
+  padding: 0;
+}
+.pg-mygoalview .afrst thead th {
+  padding-top: 0;
+}
+/* сайдбар оценки: факт / бинарный результат / итоговая */
+.pg-mygoalview .gvrdf .glrfact {
+  margin: 0;
+}
+.pg-mygoalview .gvrdf .glrfact .fld {
+  margin: 0;
+  width: 100%;
+}
+.pg-mygoalview .gvrdf .glvkv.glrplan {
+  margin: 0 0 4px;
+}
+.pg-mygoalview .gvrdf .glvkv.glrplan > .l {
+  display: block;
+  margin-bottom: 8px;
+  font: var(--q-font-ui-description-1);
+  color: var(--t2);
+}
+.pg-mygoalview .gvrdf .glvkv.glrplan > span:not(.l) {
   font: var(--q-font-ui-body-2);
-  color: var(--t1);
+  color: var(--q-content-text);
+}
+.pg-mygoalview .gvrdf .fld.flt > .numin .nusf {
+  display: block;
+  align-self: stretch;
+  box-sizing: border-box;
+  line-height: 18px;
+  padding-top: 0;
+}
+.pg-mygoalview .gvrdf .fld.flt.on > .numin .nusf {
+  padding-top: 26px;
+}
+.pg-mygoalview .gvrdf .glvkv.glrfin {
+  margin: 0;
+}
+.pg-mygoalview .gvrdf .glvkv.glrfin > .l {
+  display: block;
+  margin-bottom: 8px; /* до значения */
+  font: var(--q-font-ui-description-1); /* 12px */
+  color: var(--t2);
+}
+.pg-mygoalview .gvrdf .glvkv.glrfin > .gr {
+  display: block;
+  font: var(--q-font-ui-body-2);
+}
+.pg-mygoalview .gvrdf .glsrg {
   display: flex;
   align-items: center;
   gap: 8px;
+  font: var(--q-font-ui-body-2);
+  color: var(--q-content-text);
+  min-height: 0;
+  height: auto;
 }
-.pg-mygoalview .gvrdf .gvrsh {
-  font: var(--q-font-ui-headline-4);
-  color: var(--t1);
+.pg-mygoalview .gvrdf .seg.glbseg {
+  display: flex;
+  width: 100%;
 }
-.pg-mygoalview .gvrdf .fld > .seg.gvrseg {
-  margin-top: 22px;
+.pg-mygoalview .gvrdf .seg.glbseg > span {
+  flex: 1 1 0%;
+  text-align: center;
+  white-space: nowrap;
+  font: var(--q-font-ui-body-2);
+  width: auto;
+  padding: 8px 12px;
+}
+.pg-mygoalview .gvrdf .glpfu .fin {
+  text-align: left;
 }
 /* «Ваша оценка» без списка оценок (качественная цель: список — в таблице выше) — без верхнего отступа */
 .pg-mygoalview .glacl.hidden + .glmyf {

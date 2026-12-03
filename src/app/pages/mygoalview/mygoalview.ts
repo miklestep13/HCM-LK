@@ -1,35 +1,31 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect, inject, input, untracked, viewChild } from '@angular/core';
-import { goalLetterCap } from '../../core/demo/goals-store.service';
+import { ChangeDetectionStrategy, Component, OnDestroy, ViewEncapsulation, computed, effect, inject, input, untracked } from '@angular/core';
+import { goalEvalPhase, goalForm, goalToday } from '../../core/demo/goals-store.service';
 import { DevControl, DevPanelService, devValue } from '../../core/layout/dev-panel/dev-panel.service';
 import { NavService } from '../../core/navigation/nav.service';
 import { GOAL_STAGES } from '../../interface/goal';
-import { attachBusy } from '../../shared/ui/attach/attach';
 import { ConfirmService } from '../../shared/ui/confirm/confirm.service';
 import { PageHead } from '../../shared/ui/page-head/page-head';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { MygoalviewHead } from './mygoalview-head/mygoalview-head';
 import { MygoalviewMeas } from './mygoalview-meas/mygoalview-meas';
 import { MygoalviewPpl } from './mygoalview-ppl/mygoalview-ppl';
-import { MygoalviewEval } from './mygoalview-eval/mygoalview-eval';
 import { MygoalviewRates } from './mygoalview-rates/mygoalview-rates';
-import { MygoalviewSelf } from './mygoalview-self/mygoalview-self';
 import { MygoalviewState } from './mygoalview.state';
 
-
 /**
- * «Цели → Просмотр цели»: шапка цели и блоки по этапу карты.
- * Как форма цели, только просмотр: основные поля, «Показатель и критерии», «Участники»; в период оценки и после — оценки.
+ * «Цели → Просмотр цели / Проставление оценки»: шапка цели и блоки по этапу карты.
+ * Клик по названию цели на карте всегда открывает просмотр (mode=view);
+ * клик по кнопке проставления оценки (checkSquare) — режим «Проставление оценки» (mode=grade) с футером Отмена / Сохранить.
  * Из HR (?hr=1) — всегда руководитель, сотрудник в шапке, «Назад» к /goals.
- * Параметры адреса: gl — цель, mode=edit — открыта на оценку, hr=1 — вход из реестра HR.
  */
 @Component({
   selector: 'app-mygoalview',
-  imports: [PageHead, MygoalviewHead, MygoalviewPpl, MygoalviewMeas, MygoalviewRates, MygoalviewSelf, MygoalviewEval],
+  imports: [PageHead, MygoalviewHead, MygoalviewPpl, MygoalviewMeas, MygoalviewRates],
   template: `
     <app-page-head
-      title="Просмотр цели"
+      [title]="s.grading() ? 'Проставление оценки' : 'Просмотр цели'"
       [backTo]="fromHr() ? 'goals' : 'mygoals'"
-      [backLabel]="fromHr() ? 'К целям' : 'К карте целей'"
+      [backLabel]="fromHr() ? 'К списку целей' : 'К карте целей'"
     >
       @if (canEdit()) {
         <span class="objacts">
@@ -39,52 +35,33 @@ import { MygoalviewState } from './mygoalview.state';
       }
     </app-page-head>
     @if (s.goal(); as g) {
-      <div mygoalview-head [showEmp]="fromHr() || s.demo.goalRole() === 'mgr'" (open)="openGoal($event)"></div>
-      @let txt = s.F().kind === 'txt';
+      <div mygoalview-head [showEmp]="fromHr() || s.demo.goalRole() === 'mgr'"></div>
       @switch (s.mode()) {
         @case ('self') {
-          <div mygoalview-meas edit></div>
-          <div mygoalview-ppl collapsed count></div>
-          @if (txt) {
-            <div mygoalview-rates></div>
-          }
-          <div mygoalview-self [title]="txt ? 'Ваша оценка' : 'Оценка'"></div>
-          <div class="c ipisl">
-            <div class="ipff"><button class="btn pri" (click)="saveSelf()">Сохранить</button></div>
-          </div>
+          <div mygoalview-meas></div>
+          <div mygoalview-ppl collapsed></div>
+          <div mygoalview-rates></div>
         }
         @case ('cust') {
           <div mygoalview-meas></div>
-          <div mygoalview-ppl collapsed count></div>
-          @if (txt) {
-            <div mygoalview-rates></div>
-            @if (myForm()) {
-              <div mygoalview-eval [form]="true" [list]="false"></div>
-            }
-          } @else {
-            <div mygoalview-eval [form]="myForm()"></div>
-          }
-          <div class="c ipisl">
-            <div class="ipff">
-              @if (myForm()) {
-                <button class="btn pri" (click)="saveCust()">Сохранить</button>
-              } @else {
-                <button class="btn raised" (click)="close()">Закрыть</button>
-              }
-            </div>
-          </div>
+          <div mygoalview-ppl collapsed></div>
+          <div mygoalview-rates></div>
         }
         @default {
           <div mygoalview-meas></div>
           <div mygoalview-ppl [collapsed]="s.mode() === 'res'"></div>
           @if (s.mode() === 'res') {
-            @if (txt) {
-              <div mygoalview-rates></div>
-            } @else {
-              <div mygoalview-eval></div>
-            }
+            <div mygoalview-rates></div>
           }
         }
+      }
+      @if (s.grading()) {
+        <div class="c ipisl glgradef">
+          <div class="ipff">
+            <button class="btn raised" type="button" (click)="cancelGrading()">Отмена</button>
+            <button class="btn pri" type="button" (click)="saveGrading()">Сохранить</button>
+          </div>
+        </div>
       }
     }
   `,
@@ -94,48 +71,70 @@ import { MygoalviewState } from './mygoalview.state';
   host: { class: 'pg pg-mygoalview', '[class.glgvro]': "s.mode() === 'self' || s.mode() === 'cust'" },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Mygoalview {
+export class Mygoalview implements OnDestroy {
   protected readonly s = inject(MygoalviewState);
   private readonly nav = inject(NavService);
   private readonly dev = inject(DevPanelService);
   /** цель (параметр адреса) */
   readonly gl = input('');
-  /** edit — открыта на оценку (карандаш) */
+  /** grade — режим «Проставление оценки», view — просмотр цели */
   readonly mode = input('');
+  /** этап карты (параметр адреса) */
+  readonly ev = input('');
   /** из HR-реестра «Цели» (?hr=1): руководитель, сотрудник в шапке, «Назад» к /goals */
   readonly hr = input('');
   protected readonly fromHr = computed(() => this.hr() === '1');
   protected readonly canEdit = computed(() => ['draft', 'appr'].includes(this.s.stage()));
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
-  private readonly evalB = viewChild(MygoalviewEval);
-  /** своя оценка участника — у качественной цели, открытой на оценку */
-  protected readonly myForm = computed(() => this.s.edit() && this.s.F().kind === 'txt');
+  private lastGradeKey = '';
   private backPage(): string {
     return this.fromHr() ? 'goals' : 'mygoals';
   }
 
   constructor() {
     effect(() => {
+      const ev = this.ev();
+      if (!ev) return;
+      untracked(() => {
+        if (ev === 'self') {
+          this.s.demo.goalRole.set('emp');
+          this.s.demo.goalStage.set('self');
+        } else if (ev === 'cust') {
+          this.s.demo.goalRole.set('mgr');
+          this.s.demo.goalStage.set('cust');
+        } else if (ev === 'draft' || ev === 'plan' || ev === 'fin') {
+          this.s.demo.goalStage.set(ev);
+        }
+      });
+    });
+    effect(() => {
       const hr = this.fromHr();
       untracked(() => {
         if (hr) this.s.demo.goalRole.set('mgr');
       });
     });
+    // демо-данные этапа, выбор цели и вход в режим проставления оценки
     effect(() => {
-      const id = this.gl(), m = this.mode();
-      untracked(() => {
-        this.s.id.set(id);
-        this.s.edit.set(m === 'edit');
-        this.s.kind.set('');
-      });
-    });
-    // демо-данные этапа (как на карте целей) и форма самооценки
-    effect(() => {
-      const st = this.s.stage(), id = this.s.id();
+      const id = this.gl(),
+        m = this.mode(),
+        st = this.s.stage();
       untracked(() => {
         this.s.store.prepare(st);
+        this.s.id.set(id);
+        this.s.kind.set('');
         if (id) this.s.initSelf();
+        const wantGrade = (m === 'grade' || m === 'edit') && ['self', 'cust', 'wait'].includes(st);
+        const key = id + '|' + st;
+        if (wantGrade) {
+          if (!this.s.grading() || this.lastGradeKey !== key) {
+            this.lastGradeKey = key;
+            this.s.startGrading();
+          }
+        } else {
+          this.lastGradeKey = '';
+          this.s.clearSnap();
+        }
       });
     });
     effect((onCleanup) => {
@@ -171,18 +170,71 @@ export class Mygoalview {
             { value: 'txt', label: 'Качественная' },
             { value: 'str', label: 'Бинарная' },
           ],
-          value: devValue<string>(() => this.s.F().kind, (v) => this.s.kind.set(v)),
+          value: devValue<string>(
+            () => this.s.F().kind,
+            (v) => this.s.kind.set(v),
+          ),
         }),
       );
     });
   }
 
-  protected openGoal(id: string): void {
-    if (!this.s.store.goals().some((g) => g.id === id)) return this.nav.go('wip', { name: 'Цель', sub: 'Страница вышестоящей цели — в разработке' });
-    const q: Record<string, string> = { gl: id };
-    if (this.fromHr()) q['hr'] = '1';
-    this.nav.go('mygoalview', q);
+  ngOnDestroy(): void {
+    if (this.s.grading()) this.s.discardGrading();
   }
+
+  protected cancelGrading(): void {
+    this.s.discardGrading();
+    this.nav.go(this.backPage());
+  }
+
+  protected saveGrading(): void {
+    const g = this.s.goal();
+    if (!g) {
+      this.s.clearSnap();
+      this.nav.go(this.backPage());
+      return;
+    }
+    const st = this.s.stage();
+    if (st === 'self') {
+      if (!g.self?.o) {
+        this.toast.show('Нет оценки', 'Проставьте самооценку в таблице, чтобы сохранить.');
+        return;
+      }
+      if (goalForm(g).kind !== 'txt' && !g.fin?.o) {
+        this.s.store.update(g.id, {
+          fin: { o: g.self.o, n: g.self.n, fact: g.self.fact ?? null, saved: false },
+        });
+      }
+      this.s.clearSnap();
+      this.toast.show('Самооценка сохранена', 'Статус цели изменен на «Ожидание итоговой оценки».');
+      this.nav.go(this.backPage());
+      return;
+    }
+    if (st === 'cust') {
+      if (g.fin?.o && !g.fin.saved) {
+        this.s.store.update(g.id, {
+          fin: { ...g.fin, d: g.fin.d || goalToday(), saved: true },
+        });
+      }
+      const cur = this.s.goal()!;
+      if (!cur.fin?.o || !cur.fin.saved) {
+        this.toast.show('Нет оценки', 'Проставьте оценку в таблице, чтобы сохранить.');
+        return;
+      }
+      this.s.clearSnap();
+      const done = goalEvalPhase(cur) === 'done';
+      this.toast.show(
+        'Оценка сохранена',
+        done ? 'Итоговая оценка подтверждена, статус цели — «Завершено».' : 'Итоговая оценка подтверждена.',
+      );
+      this.nav.go(this.backPage());
+      return;
+    }
+    this.s.clearSnap();
+    this.nav.go(this.backPage());
+  }
+
   protected edit(): void {
     this.nav.go('mygoalnew', { edit: this.s.id() });
   }
@@ -192,22 +244,5 @@ export class Mygoalview {
     this.s.store.remove(g.id);
     this.toast.show('Цель удалена', 'Карта обновлена.');
     this.nav.go(this.backPage());
-  }
-  protected close(): void {
-    this.nav.go(this.backPage());
-  }
-
-  protected saveSelf(): void {
-    const g = this.s.goal()!, F = this.s.F(), G = this.s.self(), num = F.kind === 'num', bin = F.kind === 'str';
-    if (num && G.fact == null) return this.s.selfErr.set('Укажите фактический результат числом — оценка рассчитается автоматически.');
-    if (!G.o) return this.s.selfErr.set(bin ? 'Выберите «Выполнено» или «Не выполнено».' : 'Выберите оценку от A до E.');
-    if (attachBusy(this.s.selfDocs())) return this.toast.show('Документы загружаются', 'Дождитесь окончания загрузки файлов.');
-    const self = { o: G.o, n: G.n, fact: num ? G.fact : null, cm: (G.cm || '').trim(), docs: this.s.selfDocs().filter((f) => f.st !== 'load') as never };
-    this.s.store.update(g.id, num || bin ? { self, fin: { o: G.o, n: bin ? G.n : goalLetterCap(G.o) } } : { self });
-    this.nav.go(this.backPage());
-    this.toast.show('Самооценка сохранена', '«' + g.t + '» — ' + G.o + ', ' + (bin ? G.n.toLowerCase() : goalLetterCap(G.o).toLowerCase()) + '.');
-  }
-  protected saveCust(): void {
-    if (this.evalB()?.save()) this.nav.go(this.backPage());
   }
 }

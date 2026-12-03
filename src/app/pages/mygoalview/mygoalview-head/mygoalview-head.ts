@@ -1,11 +1,14 @@
-import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, booleanAttribute, computed, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
-import { goalAncestors, goalGroup, goalLevel, goalPeriodOf, goalState, goalType } from '../../../core/demo/goals-store.service';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, booleanAttribute, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { goalGroup, goalLevel, goalPeriodOf, goalState, goalType } from '../../../core/demo/goals-store.service';
 import { GOAL_LEVEL_BADGE, MAP_ME } from '../../../data/goals.data';
 import { roleWithGrade } from '../../../data/org.data';
 import { ME, ME_PHOTO } from '../../../data/people.data';
 import { MygoalviewState } from '../mygoalview.state';
 
-/** Шапка цели (как основные поля формы, только просмотр): название и статус, родительские цели крошками; описание без подписи (как Object Header — абзацы и «Читать все»); тип, уровень, группа; период, даты, вес. У руководителя (HR) — карточка сотрудника. */
+/**
+ * Шапка цели: название и статус; сразу под ними (12px) серая метастрока «Тип: … · Уровень: … · Группа: … · Период: …»;
+ * описание; 4 серые плашки — оценочный период, вес, самооценка, итоговая оценка. У руководителя (HR) — карточка сотрудника.
+ */
 @Component({
   selector: '[mygoalview-head]',
   template: `
@@ -15,21 +18,17 @@ import { MygoalviewState } from '../mygoalview.state';
         <h2 class="glvt">{{ g.t }}</h2>
         <span class="gltags"><span class="bdg" [class]="state()[0]">{{ state()[1] }}</span></span>
       </div>
+      <div class="glvmeta">
+        <span>Тип: {{ type() }}</span>
+        <span>Уровень: {{ lvlName() }}</span>
+        <span>Группа: {{ group() || '—' }}</span>
+        <span>Период: {{ per().n }}</span>
+      </div>
       @if (showEmp()) {
         <div class="glemp">
           <img [src]="photo" alt="" />
           <span class="cnm"><b>{{ empName }}</b><small>{{ empRole }}</small><small>Подразделение: {{ me.unit }}</small></span>
         </div>
-      }
-      @if (crumbs().length) {
-        <nav class="glbc" aria-label="Родительские цели">
-          @for (c of crumbs(); track c.id; let last = $last) {
-            <button class="glbcl" (click)="open.emit(c.id)">{{ c.t }}</button>
-            @if (!last) {
-              <span class="glbcs">/</span>
-            }
-          }
-        </nav>
       }
       <div class="glvw">
         @if (descPars().length) {
@@ -42,17 +41,31 @@ import { MygoalviewState } from '../mygoalview.state';
             <button type="button" class="lnk gldmore" [attr.aria-expanded]="descOpen()" (click)="toggleDesc()">{{ descOpen() ? 'Свернуть' : 'Читать все' }}</button>
           }
         }
-        <!-- та же сетка в 4 колонки, что у строки периода: тип над периодом, уровень над датой начала, группа над датой окончания -->
-        <div class="glvrow glvr4">
-          <div class="glvkv"><span class="l">Тип</span>{{ type() }}</div>
-          <div class="glvkv"><span class="l">Уровень</span>{{ lvlName() }}</div>
-          <div class="glvkv"><span class="l">Группа</span>{{ group() || '—' }}</div>
-        </div>
-        <div class="glvrow glvr4">
-          <div class="glvkv"><span class="l">Период</span>{{ per().n }}</div>
-          <div class="glvkv"><span class="l">Дата начала</span>{{ $any(g)['beg'] || per().from }}</div>
-          <div class="glvkv"><span class="l">Дата окончания</span>{{ g.due || per().to }}</div>
-          <div class="glvkv"><span class="l">Вес</span>{{ (g.w || 0) + '%' }}</div>
+        <div class="glvkpi">
+          <div class="glvk">
+            <span class="l">Оценочный период</span>
+            <b>{{ evalPer() }}</b>
+          </div>
+          <div class="glvk">
+            <span class="l">Вес</span>
+            <b>{{ (g.w || 0) + '%' }}</b>
+          </div>
+          <div class="glvk">
+            <span class="l">Самооценка</span>
+            @if (g.self?.o; as o) {
+              <span class="glsv"><span class="clbg" [class]="'g' + o">{{ o }}</span></span>
+            } @else {
+              <b>—</b>
+            }
+          </div>
+          <div class="glvk">
+            <span class="l">Итоговая оценка</span>
+            @if (finalGrade(); as o) {
+              <span class="glsv"><span class="clbg" [class]="'g' + o">{{ o }}</span></span>
+            } @else {
+              <b>—</b>
+            }
+          </div>
         </div>
       </div>
     </div>
@@ -64,7 +77,6 @@ export class MygoalviewHead {
   protected readonly s = inject(MygoalviewState);
   /** карточка сотрудника в шапке (вид руководителя / HR) */
   readonly showEmp = input(false, { transform: booleanAttribute });
-  readonly open = output<string>();
   protected readonly me = MAP_ME;
   protected readonly empName = ME[0];
   protected readonly empRole = roleWithGrade(MAP_ME.role, MAP_ME.grade);
@@ -73,9 +85,18 @@ export class MygoalviewHead {
   protected readonly lvlName = computed(() => GOAL_LEVEL_BADGE[this.lvl()]);
   protected readonly type = computed(() => goalType(this.s.goal()!));
   protected readonly state = computed(() => goalState(this.s.goal()!, this.s.stage()));
-  protected readonly crumbs = computed(() => goalAncestors(this.s.goal()!, this.s.store.goals()));
+  protected readonly finalGrade = computed(() => {
+    const g = this.s.goal()!;
+    return g.fin?.o && (g.fin.saved || this.s.stage() === 'fin') ? g.fin.o : '';
+  });
   protected readonly group = computed(() => goalGroup(this.s.goal()!));
   protected readonly per = computed(() => goalPeriodOf(this.s.goal()));
+  /** даты оценочного периода: начало – конец */
+  protected readonly evalPer = computed(() => {
+    const g = this.s.goal()! as { beg?: string; due?: string };
+    const p = this.per();
+    return (g.beg || p.from) + ' – ' + (g.due || p.to);
+  });
   /** абзацы описания — без подписи «Описание», отступы между абзацами */
   protected readonly descPars = computed(() => {
     const g = this.s.goal()!;

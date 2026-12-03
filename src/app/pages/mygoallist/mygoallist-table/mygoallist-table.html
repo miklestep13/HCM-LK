@@ -99,7 +99,7 @@
     <td class="gllact">
       <span class="acts">
         @if (canRate(g)) {
-          <button class="btn raised sm" (click)="open(g, 'edit')">{{ rateLabel(g) }}</button>
+          <button class="btn raised sm" (click)="open(g, 'grade')">{{ rateLabel(g) }}</button>
         }
         @if (canEdit(g)) {
           <button class="actb" title="Редактировать" (click)="edit(g)">

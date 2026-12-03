@@ -3,7 +3,7 @@
 <div class="iprb">
   <div class="glach">
     <div class="iprn glnw">
-      <button class="glnl" title="Открыть карточку цели" (click)="open()">{{ g.t }}</button>
+      <button class="glnl" type="button" (click)="open('view')">{{ g.t }}</button>
       <span class="bdg" [class]="state()[0]">{{ state()[1] }}</span>
     </div>
   </div>
@@ -13,7 +13,6 @@
       <span class="l">Вес</span>
       @if (ed) {
         <div class="numin glcw">
-          <i class="glpkdot" [style.background]="s.color().get(g.id)"></i>
           <input class="fin" inputmode="numeric" aria-label="Вес цели, %" placeholder="0" [value]="g.w || ''" (input)="setWeight($event)" />
           <span class="nusf">%</span>
           <span class="nustep">
@@ -38,14 +37,25 @@
         <span class="glwv">{{ fact() || '—' }}</span>
       </div>
     }
-    <div class="iprd glsoon" [class.hidden]="F().kind === 'txt' ? !showFin() : !showSelf()">
-      <span class="l">Итоговая оценка</span>
-      @if (F().kind === 'txt' ? g.fin : final(); as A) {
-        <span class="glsv"><span class="clbg" [class]="'g' + A.o">{{ A.o }}</span></span>
-      } @else {
-        <span class="glsno">—</span>
-      }
-    </div>
+    @if (showSelf()) {
+      <div class="iprd glsoon">
+        <span class="l">Самооценка</span>
+        @if (g.self; as A) {
+          <span class="glsv"><span class="clbg" [class]="'g' + A.o">{{ A.o }}</span></span>
+        } @else {
+          <span class="glsno">—</span>
+        }
+      </div>
+      <!-- на тех же этапах, что самооценка: пусто — прочерк, поле не прячем -->
+      <div class="iprd glsoon">
+        <span class="l">Итоговая оценка</span>
+        @if (finalMark(); as A) {
+          <span class="glsv"><span class="clbg" [class]="'g' + A.o">{{ A.o }}</span></span>
+        } @else {
+          <span class="glsno">—</span>
+        }
+      </div>
+    }
   </div>
   <div class="glmeta">
     <span class="glmi" appTip="Тип"
@@ -82,7 +92,7 @@
 }
 @if (canRate()) {
   <span class="glgr">
-    <button class="actb glsbtn" [title]="rateTitle()" (click)="open('edit')">
+    <button class="actb glsbtn" type="button" appTip="Проставление оценки" aria-label="Проставление оценки" (click)="open('grade')">
       <app-icon name="checkSquare" />
     </button>
   </span>

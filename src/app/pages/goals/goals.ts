@@ -6,14 +6,14 @@ import { PageHead } from '../../shared/ui/page-head/page-head';
 import { MygoallistTable } from '../mygoallist/mygoallist-table/mygoallist-table';
 
 /**
- * «Управление персоналом → Целеполагание → Цели»: реестр всех целей.
+ * «Управление персоналом → Целеполагание → Список целей»: реестр всех целей.
  * Таблица как «Список целей», без переключателя роли. Клик по строке → /mygoalview?hr=1.
  */
 @Component({
   selector: 'app-goals',
   imports: [PageHead, MygoallistTable],
   template: `
-    <app-page-head title="Цели" [noBack]="true" />
+    <app-page-head title="Список целей" [noBack]="true" />
     <div class="c" mygoallist-table hr></div>
   `,
   styleUrl: '../mygoallist/mygoallist.scss',
