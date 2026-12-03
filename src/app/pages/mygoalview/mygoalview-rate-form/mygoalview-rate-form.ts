@@ -274,7 +274,7 @@ export class MygoalviewRateForm implements OnInit {
 
     if (row.kind === 'self') {
       const patch: { self: GoalMark; fin?: GoalMark } = { self: mark };
-      if (!g.fin?.saved) patch.fin = { o: letter, n: name, fact: mark.fact, saved: false };
+      if (F.kind !== 'txt' && !g.fin?.saved) patch.fin = { o: letter, n: name, fact: mark.fact, saved: false };
       this.s.store.update(g.id, patch);
       this.s.self.set({ ...mark });
       this.toast.show(row.meth + (was ? ' изменена' : ' сохранена'), tip);

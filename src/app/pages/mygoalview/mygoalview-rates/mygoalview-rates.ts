@@ -232,22 +232,23 @@ export class MygoalviewRates {
       });
     }
 
-    // итоговая строка: предзаполняется из самооценки со статусом «Ожидает оценки», подтверждается ответственным
+    // итоговая строка: у качественной считается автоматически по формуле и не редактируется;
+    // у количественной и бинарной предзаполняется из самооценки со статусом «Ожидает оценки» и подтверждается руководителем
     const finA: GoalMark | null = g.fin?.o
       ? g.fin
-      : selfA
+      : !txt && selfA
         ? { o: selfA.o, n: selfA.n, fact: selfA.fact ?? null, saved: false }
         : null;
-    const finDone = !!(finA?.o && (finA.saved || st === 'fin'));
+    const finDone = !!(finA?.o && (txt || finA.saved || st === 'fin'));
     const boss = this.boss();
-    const finMine = grading && st === 'cust' && boss.n === who;
+    const finMine = !txt && grading && st === 'cust' && boss.n === who;
     R.push({
       k: 'fin',
       kind: 'fin',
       p: boss,
       meth: this.bin() ? 'Оценка руководителя' : 'Итоговая оценка',
       A: finA,
-      auto: false,
+      auto: txt && !!finA?.o,
       st: finDone ? 'done' : finMine ? 'todo' : 'wait',
       canAct: finMine,
     });

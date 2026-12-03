@@ -176,7 +176,7 @@ const STAGE_OF: Record<string, GoalStage> = { appr: 'draft', wait: 'cust' };
 @Injectable({ providedIn: 'root' })
 export class GoalsStore {
   private readonly demo = inject(DemoState);
-  private evalSeeded = false;
+  private lastStage: GoalStage | null = null;
   readonly goals = signal<ProtoGoal[]>(clone(MAP_GOALS));
   readonly period = MAP_PERIOD;
   /** шаблоны целей (окно «Шаблоны целей»; «Сохранить и добавить цель в шаблон» пополняет список) */
@@ -225,102 +225,114 @@ export class GoalsStore {
   }
 
   /**
-   * Демо-данные этапа: в «Периоде оценки» (self / cust / wait) цели сразу показывают все три статуса
-   * («Самооценка», «Ожидание итоговой оценки», «Завершено»), а в «Завершена» (fin) — все оценки проставлены.
+   * Синхронизация целей со статусом карты целей: при смене этапа карты все цели переводятся пачкой
+   * (без независимого демо-разброса статусов), при повторном заходе на тот же этап пользовательские оценки сохраняются.
    */
   prepare(stage: GoalStage): void {
-    const evalE = stage === 'self' || stage === 'cust' || stage === 'wait', finE = stage === 'fin';
-    if (!evalE && !finE) return;
+    if (stage === this.lastStage) return;
+    const prev = this.lastStage;
+    this.lastStage = stage;
     const ids = new Set(this.current().map((g) => g.id));
     const list = clone(this.goals());
     const cur = list.filter((g) => ids.has(g.id));
     const bin = (g: ProtoGoal) => goalForm(g).kind === 'str';
     const docs = (g: ProtoGoal) => [{ id: 'sd' + g.id, name: 'Отчет о выполнении цели.pdf', size: 184000, st: 'ok', date: '27.12.2026', by: 'Иванов П. С.' }];
+    const makeSelf = (g: ProtoGoal, i: number): GoalMark => {
+      if (bin(g)) return { o: 'A', n: 'Выполнено', fact: null, cm: GOAL_SELF_DEMO_CM, d: '27.12.2026', saved: true, docs: docs(g) };
+      const F = goalForm(g), o = g.id === 'p3' ? 'B' : 'BBCA'[i % 4];
+      return {
+        o,
+        n: goalLetterCap(o),
+        fact: F.kind === 'num' && F.vals ? +String(F.vals[o === 'A' ? 0 : o === 'B' ? 1 : 2]).replace(',', '.') : null,
+        cm: GOAL_SELF_DEMO_CM,
+        d: '27.12.2026',
+        saved: true,
+        docs: docs(g),
+      };
+    };
 
-    if (evalE && !this.evalSeeded) {
-      this.evalSeeded = true;
+    if (stage === 'draft' || stage === 'plan' || stage === 'self') {
       cur.forEach((g) => {
-        if (g.id === 'pco1') {
-          g.self = { o: 'B', n: goalLetterCap('B'), fact: 47, cm: GOAL_SELF_DEMO_CM, d: '26.12.2026', saved: true, docs: docs(g) };
-          g.fin = { o: 'B', n: goalLetterCap('B'), fact: 47, cm: GOAL_EV_CM[0], d: '28.12.2026', saved: true };
-        } else if (g.id === 'i1') {
-          g.self = { o: 'B', n: goalLetterCap('B'), fact: 15, cm: GOAL_SELF_DEMO_CM, d: '27.12.2026', saved: true, docs: docs(g) };
-          g.fin = { o: 'B', n: goalLetterCap('B'), fact: 15, saved: false };
-        } else if (g.id === 'p3') {
-          g.self = { o: 'B', n: goalLetterCap('B'), fact: null, cm: GOAL_SELF_DEMO_CM, d: '27.12.2026', saved: true, docs: docs(g) };
+        g.self = null;
+        g.fin = null;
+        g.evs = undefined;
+        g.evsD = undefined;
+        g.resF = null;
+      });
+      this.goals.set(list);
+      return;
+    }
+
+    if (stage === 'cust' || stage === 'wait') {
+      cur.forEach((g, i) => {
+        if (prev !== 'self' && prev !== 'fin') {
+          g.self = null;
+          g.evs = undefined;
+          g.evsD = undefined;
+        }
+        if (!g.self?.o) g.self = makeSelf(g, i);
+        if (goalForm(g).kind === 'txt') {
+          const L = goalPeople(g).filter((p) => p.role !== 'Исполнитель'), me = goalMyEvaluator(L);
+          if (prev === 'fin' && g.evs && me) delete g.evs[me.n];
           this.evs(g, 'cust');
-          g.fin = { o: 'B', n: goalLetterCap('B'), fact: null, saved: false };
-        } else if (g.id === 'pbin1') {
-          g.self = { o: 'A', n: 'Выполнено', fact: null, cm: GOAL_SELF_DEMO_CM, d: '27.12.2026', saved: true, docs: docs(g) };
-          g.fin = { o: 'A', n: 'Выполнено', fact: null, saved: false };
+          g.fin = null;
+          this.finCalc(g);
+        } else {
+          g.fin = { o: g.self.o, n: g.self.n, fact: g.self.fact ?? null, saved: false };
         }
       });
       this.goals.set(list);
       return;
     }
 
-    if (!finE) return;
-    cur.forEach((g, i) => {
-      if (!g.self) {
-        if (bin(g)) {
-          g.self = { o: 'A', n: 'Выполнено', fact: null, cm: GOAL_SELF_DEMO_CM, d: '27.12.2026', saved: true, docs: docs(g) };
+    if (stage === 'fin') {
+      cur.forEach((g, i) => {
+        if (!g.self?.o) g.self = makeSelf(g, i);
+        if (goalForm(g).kind === 'txt') {
+          this.evs(g, 'fin');
+          this.finCalc(g);
+          if (g.fin) g.fin = { ...g.fin, d: g.fin.d || '29.12.2026', saved: true };
         } else {
-          const F = goalForm(g), o = 'BBCA'[i % 4];
-          g.self = {
-            o,
-            n: goalLetterCap(o),
-            fact: F.kind === 'num' && F.vals ? +String(F.vals[o === 'A' ? 0 : o === 'B' ? 1 : 2]).replace(',', '.') : null,
-            cm: GOAL_SELF_DEMO_CM,
-            d: '27.12.2026',
-            saved: true,
-            docs: docs(g),
-          };
+          g.fin = g.fin?.o
+            ? { ...g.fin, d: g.fin.d || '29.12.2026', saved: true }
+            : { o: g.self.o, n: g.self.n, fact: g.self.fact ?? null, cm: GOAL_EV_CM[0], d: '29.12.2026', saved: true };
         }
-      }
-      if (goalForm(g).kind === 'txt') {
-        if (!g.fin?.o) {
-          const o = 'BACB'[i % 4];
-          g.fin = { o, n: goalLetterCap(o), d: '29.12.2026', saved: true };
-        }
-        this.evs(g, 'fin');
-        this.finCalc(g);
-        if (g.fin) g.fin = { ...g.fin, d: g.fin.d || '29.12.2026', saved: true };
-      } else if (g.self?.o) {
-        g.fin = g.fin?.o
-          ? { ...g.fin, d: g.fin.d || '29.12.2026', saved: true }
-          : { o: g.self.o, n: g.self.n, fact: g.self.fact ?? null, cm: GOAL_EV_CM[0], d: '29.12.2026', saved: true };
-      }
-    });
-    this.goals.set(list);
+      });
+      this.goals.set(list);
+    }
   }
 
-  /** оценки участников (glGvEvs): в итоге — все; в «Периоде оценки» — остальные заказчики, кроме руководителя */
+  /**
+   * Оценки участников качественной цели: разные оценки в диапазоне A–C (например, C/40%, B/20%, A/25%, C/15% → итог по весам B = 3,70);
+   * в «Завершена» (fin) заполнены все, в «Периоде оценки» руководителя (cust) — остальные заказчики, кроме самого руководителя.
+   */
   private evs(g: ProtoGoal, stage: GoalStage): void {
     g.evs = g.evs || {};
     const L = goalPeople(g).filter((p) => p.role !== 'Исполнитель'), me = goalMyEvaluator(L);
+    const grades = ['C', 'B', 'A', 'C'];
     const demo = (p: GoalPerson, i: number, o: string): GoalMark => ({
       o, n: goalLetterCap(o), fact: null, cm: GOAL_EV_CM[i % GOAL_EV_CM.length], d: '0' + (5 + i) + '.01.2027', saved: true,
       docs: i % 2 ? [] : [{ id: 'ev' + g.id + i, name: 'Подтверждение результата.pdf', size: 126000, st: 'ok', date: '0' + (5 + i) + '.01.2027', by: shortFio(p.n) }],
     });
     if (stage === 'fin')
       L.forEach((p, i) => {
-        if (!g.evs![p.n] && g.fin) g.evs![p.n] = demo(p, i, i % 2 && g.fin.o !== 'A' ? 'BACDE'['ABCDE'.indexOf(g.fin.o) - 1] || g.fin.o : g.fin.o);
+        if (!g.evs![p.n]) g.evs![p.n] = demo(p, i, grades[i % grades.length]);
       });
     if (stage === 'cust')
       L.forEach((p, i) => {
         if (p !== me && !g.evs![p.n] && !(g.evsD || {})[p.n]) {
-          g.evs![p.n] = demo(p, i, 'BAB'[i % 3]);
+          g.evs![p.n] = demo(p, i, grades[i % grades.length]);
           (g.evsD = g.evsD || {})[p.n] = 1;
         }
       });
   }
-  /** итог качественной цели — средняя оценок участников с учетом весов */
+  /** итог качественной цели — средняя оценок участников с учетом весов (автоматический расчет) */
   private finCalc(g: ProtoGoal): void {
     if (goalForm(g).kind !== 'txt') return;
     const L = goalPeople(g).filter((p) => p.role !== 'Исполнитель');
     if (!L.length || !L.every((p) => g.evs?.[p.n]?.o)) return;
     const fo = goalAvgLetter(L.map((p) => [g.evs![p.n].o, +(p.w ?? 0) || 1]));
-    g.fin = { ...(g.fin || {}), o: fo, n: goalLetterCap(fo), saved: g.fin?.saved ?? false };
+    g.fin = { ...(g.fin || {}), o: fo, n: goalLetterCap(fo), d: g.fin?.d || goalToday(), saved: g.fin?.saved ?? false };
   }
 }
 

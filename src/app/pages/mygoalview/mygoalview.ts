@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, ViewEncapsulation, computed, effect, inject, input, untracked } from '@angular/core';
-import { goalEvalPhase, goalToday } from '../../core/demo/goals-store.service';
+import { goalEvalPhase, goalForm, goalToday } from '../../core/demo/goals-store.service';
 import { DevControl, DevPanelService, devValue } from '../../core/layout/dev-panel/dev-panel.service';
 import { NavService } from '../../core/navigation/nav.service';
 import { GOAL_STAGES } from '../../interface/goal';
@@ -87,7 +87,7 @@ export class Mygoalview implements OnDestroy {
   protected readonly canEdit = computed(() => ['draft', 'appr'].includes(this.s.stage()));
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
-  private lastGradeId = '';
+  private lastGradeKey = '';
   private backPage(): string {
     return this.fromHr() ? 'goals' : 'mygoals';
   }
@@ -125,13 +125,14 @@ export class Mygoalview implements OnDestroy {
         this.s.kind.set('');
         if (id) this.s.initSelf();
         const wantGrade = (m === 'grade' || m === 'edit') && ['self', 'cust', 'wait'].includes(st);
+        const key = id + '|' + st;
         if (wantGrade) {
-          if (!this.s.grading() || this.lastGradeId !== id) {
-            this.lastGradeId = id;
+          if (!this.s.grading() || this.lastGradeKey !== key) {
+            this.lastGradeKey = key;
             this.s.startGrading();
           }
         } else {
-          this.lastGradeId = '';
+          this.lastGradeKey = '';
           this.s.clearSnap();
         }
       });
@@ -200,7 +201,7 @@ export class Mygoalview implements OnDestroy {
         this.toast.show('Нет оценки', 'Проставьте самооценку в таблице, чтобы сохранить.');
         return;
       }
-      if (!g.fin?.o) {
+      if (goalForm(g).kind !== 'txt' && !g.fin?.o) {
         this.s.store.update(g.id, {
           fin: { o: g.self.o, n: g.self.n, fact: g.self.fact ?? null, saved: false },
         });
