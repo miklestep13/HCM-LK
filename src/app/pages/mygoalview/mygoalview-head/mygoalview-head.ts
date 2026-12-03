@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, booleanAttribute, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
-import { goalGroup, goalLetterCap, goalLevel, goalPeriodOf, goalState, goalType } from '../../../core/demo/goals-store.service';
+import { goalGroup, goalLevel, goalPeriodOf, goalState, goalType } from '../../../core/demo/goals-store.service';
 import { GOAL_LEVEL_BADGE, MAP_ME } from '../../../data/goals.data';
 import { roleWithGrade } from '../../../data/org.data';
 import { ME, ME_PHOTO } from '../../../data/people.data';
@@ -53,7 +53,7 @@ import { MygoalviewState } from '../mygoalview.state';
           <div class="glvk">
             <span class="l">Самооценка</span>
             @if (g.self?.o; as o) {
-              <span class="glsv"><span class="clbg" [class]="'g' + o">{{ o }}</span>{{ cap(o) }}</span>
+              <span class="glsv"><span class="clbg" [class]="'g' + o">{{ o }}</span></span>
             } @else {
               <b>—</b>
             }
@@ -61,7 +61,7 @@ import { MygoalviewState } from '../mygoalview.state';
           <div class="glvk">
             <span class="l">Итоговая оценка</span>
             @if (finalGrade(); as o) {
-              <span class="glsv"><span class="clbg" [class]="'g' + o">{{ o }}</span>{{ cap(o) }}</span>
+              <span class="glsv"><span class="clbg" [class]="'g' + o">{{ o }}</span></span>
             } @else {
               <b>—</b>
             }
@@ -81,7 +81,6 @@ export class MygoalviewHead {
   protected readonly empName = ME[0];
   protected readonly empRole = roleWithGrade(MAP_ME.role, MAP_ME.grade);
   protected readonly photo = ME_PHOTO;
-  protected readonly cap = goalLetterCap;
   private readonly lvl = computed(() => goalLevel(this.s.goal()!));
   protected readonly lvlName = computed(() => GOAL_LEVEL_BADGE[this.lvl()]);
   protected readonly type = computed(() => goalType(this.s.goal()!));
