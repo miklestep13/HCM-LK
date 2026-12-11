@@ -25,7 +25,7 @@ import { Icon } from '../icon/icon';
         <input class="fin fsq" placeholder="Поиск" [value]="q()" (input)="q.set($any($event.target).value)" />
         <div class="folist">
           @for (o of shown(); track o) {
-            <div class="foi mo" (click)="flip(o)"><span class="ckb"><input type="checkbox" [checked]="value().includes(o)" /><i></i></span>{{ o }}</div>
+            <div class="foi mo" [class.dis]="locked(o)" [attr.aria-disabled]="locked(o) || null" (click)="flip(o)"><span class="ckb"><input type="checkbox" [checked]="value().includes(o)" [disabled]="locked(o)" /><i></i></span>{{ o }}</div>
           } @empty {
             <div class="foe">Ничего не найдено</div>
           }
@@ -39,6 +39,8 @@ import { Icon } from '../icon/icon';
 export class ChipSelect {
   readonly options = input.required<string[]>();
   readonly value = model<string[]>([]);
+  /** пункты, которые нельзя отметить, пока их не снимут в другом поле. Уже выбранный пункт остается доступен — его можно снять */
+  readonly disabled = input<string[]>([]);
   readonly placeholder = input('Не выбрано');
   protected readonly el: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly open = signal(false);
@@ -59,7 +61,12 @@ export class ChipSelect {
   protected outside(e: Event): void {
     if (this.open() && !this.el.contains(e.target as Node)) this.open.set(false);
   }
+  /** занятый пункт нельзя добавить, снять свою отметку можно */
+  protected locked(o: string): boolean {
+    return this.disabled().includes(o) && !this.value().includes(o);
+  }
   protected flip(o: string): void {
+    if (this.locked(o)) return;
     const v = this.value();
     this.value.set(v.includes(o) ? v.filter((x) => x !== o) : [...v, o]);
   }

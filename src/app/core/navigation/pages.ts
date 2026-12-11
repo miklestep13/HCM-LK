@@ -63,6 +63,7 @@ export const ANGULAR_PAGES: Record<string, string> = {
   career: '/career',
   careers: '/careers',
   careerhr: '/careerhr',
+  packempty: '/packempty',
   docs: '/docs',
   benef: '/benef',
   benefcard: '/benefcard',

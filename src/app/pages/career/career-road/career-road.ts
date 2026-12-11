@@ -14,7 +14,7 @@ import { Icon } from '../../../shared/ui/icon/icon';
   template: `
     <div class="ch cphead">
       <div class="cphead-tx">
-        <h3>{{ role }}</h3>
+        <h3>Карьерный трек «{{ role }}»</h3>
         <p class="cppos">{{ desc }}</p>
       </div>
     </div>
@@ -50,9 +50,6 @@ import { Icon } from '../../../shared/ui/icon/icon';
           </li>
         }
       </ol>
-      @if (note(); as text) {
-        <p class="cpnote"><app-icon name="info" />{{ text }}</p>
-      }
     </div>
   `,
   styleUrl: './career-road.scss',
@@ -77,12 +74,5 @@ export class CareerRoad {
     const next = steps[steps.indexOf(st) + 1];
     if (!next || st.state !== 'done') return '';
     return next.state === 'done' ? 'ok' : next.state === 'aim' ? 'go' : '';
-  }
-
-  protected note(): string {
-    const s = this.s.scenario();
-    if (s === 'top') return 'Вы на верхнем грейде должности «' + CP_ROLE + '». Следующего грейда в этой должности нет.';
-    if (!this.s.transition()) return 'Перехода к следующему грейду нет: нет ИПР и нет плана. Соединитель серый, пока план не запрошен.';
-    return '';
   }
 }

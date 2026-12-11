@@ -13,8 +13,8 @@ node `112:4458`, key `51ea9c22536b7a9f91e82d13a82404426f234b35`, собран 01
 | `Type` | Photo, No photo | Photo | `<img class="q-avatar">` / `<span class="q-avatar q-avatar--empty"><i class="pi pi-user"></i></span>` |
 | `Size` | 24, 32, 36, 40, 48, 64, 112 | 24 | `.q-avatar--24` · `.q-avatar` (32) · `--36` · `--40` · `--48` · `--64` · `--112` |
 
-Photo — фото заливкой Image самого экземпляра (Fill, по центру). No photo — фон `Badge/badge-grey-bg`, иконка `pi-user`
-(Q.Icons) `Badge/badge-grey-color`, по центру. Текстовых и булевых свойств нет.
+Photo — фото заливкой Image самого экземпляра (Fill, по центру). No photo — фон `color/background/neutral`, иконка `pi-user`
+(Q.Icons) `color/icon/muted`, по центру. Текстовых и булевых свойств нет.
 
 ## 2. Геометрия
 

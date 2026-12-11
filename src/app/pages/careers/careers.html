@@ -3,11 +3,13 @@
   <app-filter-bar placeholder="Поиск по должности и описанию" [(query)]="q" [(opened)]="opened">
     <button ftLead app-table-settings [columns]="colNames" [(hidden)]="hidden" all></button>
     <button ftAction class="btn pri" type="button" (click)="add()">Добавить</button>
+    <app-multi-select ftName="Группа" label="Группа" [options]="groupOpts" [(value)]="groups" />
     <app-multi-select ftName="Лидер" label="Лидер" [options]="leaderOpts" [meta]="leaderMeta" [(value)]="leaders" />
     <app-select ftName="Кол-во компетенций" label="Кол-во компетенций" allLabel="Все" [options]="compOpts()" [(value)]="comp" />
     <app-select ftName="Кол-во сотрудников" label="Кол-во сотрудников" allLabel="Все" [options]="peopleOpts()" [(value)]="people" />
     <app-date-range ftName="Дата действия с" label="Дата действия с" [(value)]="fromAt" />
     <app-date-range ftName="Дата действия по" label="Дата действия по" [(value)]="toAt" />
+    <app-select ftName="Процент заполнения" label="Процент заполнения" allLabel="Все" [options]="fillOpts()" [(value)]="fill" />
     <app-select ftName="Статус" label="Статус" allLabel="Все" [options]="statuses" [(value)]="status" />
   </app-filter-bar>
   <div class="tw">
@@ -19,10 +21,12 @@
             @if (shown(c)) {
               <th
                 [class.ctname]="c.k === 'name'"
+                [class.ctgrp]="c.k === 'group'"
                 [class.ctico]="c.k === 'ico'"
                 [class.ctwords]="c.k === 'words'"
                 [attr.aria-label]="c.k === 'ico' ? 'Признаки' : null"
                 [class.ctlead]="c.k === 'leader'"
+                [class.ctfill]="c.k === 'fill'"
                 [class.is-num]="c.num"
                 [class.stb]="c.stb"
                 [class.ctdt]="c.k === 'from' || c.k === 'to'"
@@ -56,6 +60,22 @@
                   @case ('name') {
                     <td class="ctname">
                       <button type="button" class="cpcomp" (click)="openName(r, $event)"><b [title]="r.name">{{ r.name }}</b></button>
+                    </td>
+                  }
+                  @case ('group') {
+                    <td class="ctgrp">
+                      @if (r.groups.length) {
+                        <span class="gltags">
+                          @for (g of r.groups.slice(0, 2); track g) {
+                            <span class="bdg">{{ g }}</span>
+                          }
+                          @if (r.groups.length > 2) {
+                            <button type="button" class="bdg ctmore" [attr.aria-expanded]="more()?.id === r.id" [attr.aria-label]="'Еще ' + (r.groups.length - 2)" (click)="openGroups(r, $event)">+{{ r.groups.length - 2 }}</button>
+                          }
+                        </span>
+                      } @else {
+                        —
+                      }
                     </td>
                   }
                   @case ('words') {
@@ -106,6 +126,21 @@
                   @case ('to') {
                     <td class="ctdt">{{ r.to || '—' }}</td>
                   }
+                  @case ('fill') {
+                    <td class="ctfill">
+                      <span
+                        class="ctprg"
+                        role="progressbar"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        [attr.aria-valuenow]="r.fill"
+                        [attr.aria-label]="'Процент заполнения, ' + r.name"
+                      >
+                        <span class="bar" [class.ok]="r.fill >= 100"><i [style.width.%]="r.fill"></i></span>
+                        <span class="ctprgv">{{ r.fill }}%</span>
+                      </span>
+                    </td>
+                  }
                   @case ('status') {
                     <td class="stb"><span class="bdg" [class.ok]="r.status === 'Действует'">{{ r.status }}</span></td>
                   }
@@ -135,3 +170,12 @@
   </div>
   <app-pager [p]="pg" />
 </div>
+@if (more(); as m) {
+  <div class="fpop ctgrpp" [appFloat]="m.a" floatTrack (click)="$event.stopPropagation()">
+    <span class="gltags">
+      @for (g of m.groups; track g) {
+        <span class="bdg">{{ g }}</span>
+      }
+    </span>
+  </div>
+}

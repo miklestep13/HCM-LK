@@ -350,17 +350,33 @@ export class EventMembers {
     if (this.mEdit() === 'row') this.draft.update((d) => (d ? { ...d, ...patch } : d));
     else this.rows.update((l) => l.map((x) => (x.id === r.id ? { ...x, ...patch } : x)));
   }
-  /** назначение ролей; роли из sole остаются только у этой строки */
+  /** роли из sole, которые уже стоят у другого участника: в списке с чекбоксами их нельзя отметить */
+  protected lockedRoles(r: EvMember): string[] {
+    return this.mSole().filter((role) => this.rows().some((x) => x.id !== r.id && x.roles.includes(role)));
+  }
+  /**
+   * Назначение ролей. Несколько ролей: занятую единственную роль нельзя поставить второму,
+   * пока ее не снимут у первого. Одна роль: единственная роль переходит этой строке.
+   */
   protected setRoles(r: EvMember, roles: string[]): void {
+    if (this.mRole() === 'multi') {
+      const held = new Set(this.lockedRoles(r));
+      const own = new Set(this.cur(r).roles);
+      this.set(r, { roles: roles.filter((role) => own.has(role) || !held.has(role)) });
+      return;
+    }
     const taken = roles.filter((x) => this.mSole().includes(x));
     if (!taken.length || this.mEdit() === 'row') {
       this.set(r, { roles });
       return;
     }
+    const fallback = this.roles().find((x) => x && !this.mSole().includes(x)) || '';
     this.rows.update((l) => l.map((x) => {
       if (x.id === r.id) return { ...x, roles };
       const next = x.roles.filter((role) => !taken.includes(role));
-      return next.length === x.roles.length ? x : { ...x, roles: next };
+      if (next.length === x.roles.length) return x;
+      if (!next.length && fallback) return { ...x, roles: [fallback] };
+      return { ...x, roles: next };
     }));
   }
   protected flip(r: EvMember, k: 'main'): void {
@@ -407,7 +423,9 @@ export class EventMembers {
 
   protected add(): void {
     if (this.edId()) return;
-    const r: EvMember = { id: 'em' + Date.now(), n: '', pos: '', av: 1, type: '', roles: [this.newRole() || this.roles().find((x) => x === 'Участник') || this.roles()[0] || ''].filter(Boolean), from: '30.09.2026' };
+    let role = this.newRole() || this.roles().find((x) => x === 'Участник') || this.roles()[0] || '';
+    if (role && this.mSole().includes(role) && this.rows().some((x) => x.roles.includes(role))) role = this.roles().find((x) => x && !this.mSole().includes(x)) || '';
+    const r: EvMember = { id: 'em' + Date.now(), n: '', pos: '', av: 1, type: '', roles: [role].filter(Boolean), from: '30.09.2026' };
     const top = this.mAdd() === 'toolbar';
     this.rows.update((l) => (top ? [r, ...l] : [...l, r]));
     if (this.mEdit() === 'row') {

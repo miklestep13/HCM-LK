@@ -33,6 +33,8 @@
   flex: 1 1 auto;
   min-width: 0;
   overflow-x: auto;
+  container-type: inline-size;
+  container-name: evm;
 }
 /* колонки фиксированной ширины, таблица шире карточки — прокрутка по горизонтали (при большом числе колонок — почти всегда) */
 .w-evm .evmt {
@@ -443,15 +445,20 @@
 /* пустой список: иконка в голубом квадрате + заголовок + описание */
 .w-evm .evmempty > td {
   height: auto;
-  padding: 24px 12px;
+  padding: 0;
   border-bottom: 0;
 }
+/* по центру видимой карточки, а не всей широкой таблицы */
 .w-evm .empty {
+  position: sticky;
+  left: 0;
+  width: 100cqw;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 24px;
+  padding: 48px 24px;
   text-align: center;
 }
 .w-evm .wipi {

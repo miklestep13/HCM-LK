@@ -65,5 +65,5 @@ node `112:5574`, key `e30ee9265d3a359dc36ba90774c1d13d1389f63c`, собран 01
 
 - **Плашка с количеством в углу** (награды) в компоненте не предусмотрена.
 - **`Color` у `Type=Image`** виден в панели, хотя не действует.
-- **Info** — пара `badge-info-bg` / `info-700` из Q.PALETTE; у бейджа `bage` Info другой (`#dbeafe` / `primary-500`, сырые
-  цвета) — сверить, когда бейдж переведут на переменные.
+- **Info** — пара `badge-info-bg` / `info-700` из Q.PALETTE; у бейджа `Badge` Info — `color/background/info-subtle` /
+  `color/text/info` из Q.HCM Tokens. Перевести иконку на ту же пару.

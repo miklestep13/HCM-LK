@@ -50,7 +50,7 @@
 | Number | Default, Positive, Negative | Right | 140 | `Number` + `Subtitle` |
 | Person | Default | Left | 240 | Avatar 32 + `Name` + `Position` |
 | Icon | Default | Left | 240 | Icon 32 (открытый экземпляр) + `Text` + `Subtitle` |
-| Badge | Default, Info, Success, Warning, Error | Left | 184 | `bage` size=160px, Fill по ширине ячейки (открытый) |
+| Badge | Neutral, Info, Success, Warning, Error, Accent | Left | 184 | `Badge` Size=M, Fill по ширине ячейки (открытый) |
 | Progress | Normal, Success, Warning, Error | Left | 200 | Трек 6 + `Value` справа (размер S) |
 | Level | 0, 1, 2, 3, 4 | Left | 200 | 4 точки 10 + `Level` |
 | Grade | Default | Left | 120 | 1–2 буквы `_Table / Grade letter` (открытые) |

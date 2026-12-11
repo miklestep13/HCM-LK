@@ -1,42 +1,53 @@
 /* ═══ Бейдж .q-badge · Minimalism_HCM ═══
-   Источник: Figma Q.HCM-components, bage (node 1:333, key 794235889b5c463c780dcebb9c7f0ec433a76662), сверка 31.10.2026.
-   Правила — references/badge.md; геометрия и Figma — references/badge-spec.md.
+   Источник: Figma Q.HCM-components, Badge (node 1:333), сверка 20.11.2026.
+   Правила — components/badge.md; геометрия и Figma — figma/badge.md.
 
    Разметка:
    <span class="q-badge q-badge--info">Утверждено</span>                     по содержимому (по умолчанию)
+   <span class="q-badge">Рабочая задача</span>                               Neutral — атрибут, еще не начато
+   <span class="q-badge q-badge--success"><i class="q-badge__icon pi pi-check-circle"></i>Выполнено</span>   с иконкой
    <td><span class="q-badge q-badge--warning q-badge--fixed">На согласовании</span></td>   столбец статуса таблицы
    <span class="q-badge q-badge--sm">Наставник</span>  <span class="q-badge q-badge--error q-badge--live">Идет сейчас</span>
    Строка бейджей: <div class="q-tags">…</div> */
 
-/* Значения токенов бейджа (light) — из компонента. Блок перенести в tokens.css; в остальном CSS hex не допускается.
-   Dark не задан: в dark остаются значения tokens.css. */
+/* Значения токенов бейджа — из Q.HCM Tokens. Блок перенести в tokens.css; в остальном CSS hex не допускается. */
 :root:not([data-theme="dark"]){
-  --q-badge-default-bg:#efe9fa;  --q-badge-default-color:#5e4bd3;
+  --q-badge-neutral-bg:#ededed;  --q-badge-neutral-color:#3f444a;
+  --q-badge-accent-bg:#efe9fa;   --q-badge-accent-color:#5e4bd3;
+  --q-badge-info-bg:#e9f8fd;     --q-badge-info-color:#10556c;
   --q-badge-success-bg:#e3f4ea;  --q-badge-success-color:#1f8a55;
   --q-badge-warning-bg:#fceedc;  --q-badge-warning-color:#b26a00;
   --q-badge-danger-bg:#fbe7e7;   --q-badge-danger-color:#c4283f;
-  --q-badge-info-bg:#dbeafe;
+}
+[data-theme="dark"]{
+  --q-badge-info-bg:#031318;     --q-badge-info-color:#64cff3;
 }
 
 .q-badge{
-  --q-badge-bg:var(--q-badge-default-bg);--q-badge-fg:var(--q-badge-default-color);
-  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
-  height:24px;padding:3px 6px 4px;border-radius:6px;max-width:100%;
+  --q-badge-bg:var(--q-badge-neutral-bg);--q-badge-fg:var(--q-badge-neutral-color);
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;
+  height:24px;padding:4px 8px;border-radius:6px;max-width:100%;
   background:var(--q-badge-bg);color:var(--q-badge-fg);font:var(--q-font-ui-badge);white-space:nowrap;vertical-align:middle;
+  overflow:hidden;text-overflow:ellipsis;
 }
-.q-badge--info   {--q-badge-bg:var(--q-badge-info-bg);   --q-badge-fg:var(--q-primary-500)}
+.q-badge--accent {--q-badge-bg:var(--q-badge-accent-bg); --q-badge-fg:var(--q-badge-accent-color)}
+.q-badge--info   {--q-badge-bg:var(--q-badge-info-bg);   --q-badge-fg:var(--q-badge-info-color)}
 .q-badge--warning{--q-badge-bg:var(--q-badge-warning-bg);--q-badge-fg:var(--q-badge-warning-color)}
 .q-badge--success{--q-badge-bg:var(--q-badge-success-bg);--q-badge-fg:var(--q-badge-success-color)}
 .q-badge--error  {--q-badge-bg:var(--q-badge-danger-bg); --q-badge-fg:var(--q-badge-danger-color)}
+
+/* Иконка слева: 12 px, цвета текста, промежуток 4 (gap) */
+.q-badge__icon{flex:none;width:12px;height:12px;font-size:12px;line-height:12px;color:currentColor}
 
 /* Одна ширина — только столбец статуса таблицы. min-width: длинный статус не обрезается;
    если он шире 160 — задать ширину столбцу через --q-badge-w на таблице или столбце */
 .q-badge--fixed{min-width:var(--q-badge-w,160px)}
 
-/* Варианты верстки (в Figma их нет) */
-.q-badge--sm{height:20px;padding:2px 6px}
+.q-badge--sm{height:20px;padding:0 8px}
+
+/* Варианты верстки (в Figma их нет: «Идет сейчас» в Figma — Error с иконкой pi-circle-fill) */
 .q-badge--on-photo{--q-badge-bg:var(--q-content-background);--q-badge-fg:var(--q-content-text);box-shadow:0 1px 3px rgba(31,42,55,.16)}
-.q-badge--live::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;flex:none}
+.q-badge--live::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
 
 .q-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 

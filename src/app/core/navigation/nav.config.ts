@@ -146,7 +146,7 @@ export const NAV_TABS: NavTab[] = [
         page: 'a360',
       },
       {
-        title: 'Карьерный трек',
+        title: 'Карьера',
         page: 'career',
       },
       {

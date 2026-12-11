@@ -82,6 +82,8 @@ export interface CpExpert {
   name: string;
   pos: string;
   tag: 'Лидер' | 'Эксперт';
+  /** дата начала в роли лидера или эксперта */
+  from: string;
 }
 
 /** Словарь тонов бейджей по статусу */

@@ -2,13 +2,20 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect
 import { CareerRoleStore } from '../../../core/demo/career-role.service';
 import { NavService } from '../../../core/navigation/nav.service';
 import { EVM_TYPES } from '../../../data/event-members.data';
-import { personAvatar } from '../../../data/avatar';
 import { CP_CRITERIA, CP_WAYS, ctWayFacts } from '../../../data/career-path.data';
 import { CpWay } from '../../../interface/career-path';
 import { EvCol } from '../../../interface/member';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { EventMembers } from '../../../widgets/event-members/event-members';
 import { CtLevel } from '../../ctrack/ct-level';
+
+/** как интервал опыта звучит в просмотре. В форме хранится короткое значение списка */
+const EXP_LABEL: Record<string, string> = {
+  '0-1': '0-1 год',
+  '1-3': '1-3 года',
+  '3-6': '3-6 лет',
+  'более 6': 'более 6 лет',
+};
 
 /**
  * Просмотр карточки должности: тот же трек, что видит сотрудник, но без человека.
@@ -54,9 +61,7 @@ import { CtLevel } from '../../ctrack/ct-level';
       </div>
     </div>
 
-    <div class="cols cpcols">
-      <div class="cM">
-        <div class="c career-req">
+    <div class="c career-req">
           <div class="ch">
             <h3>{{ grade() ? 'Требования грейда «' + grade() + '»' : 'Требования грейда' }}</h3>
           </div>
@@ -65,10 +70,20 @@ import { CtLevel } from '../../ctrack/ct-level';
               @if (g.desc) {
                 <p class="cpdesc">{{ g.desc }}</p>
               }
-              <div class="cpkpi">
-                <div class="rst"><div class="l">Опыт</div><div class="v">{{ g.exp || '—' }}</div></div>
-                <div class="rst"><div class="l">Образование</div><div class="v">{{ g.edu || '—' }}</div></div>
-              </div>
+              @if (extras(g); as rows) {
+                @if (rows.length) {
+                  <div class="cpxreq" [class.open]="extraOpen()">
+                    <button type="button" class="cpxreq-h" [attr.aria-expanded]="extraOpen()" (click)="extraOpen.set(!extraOpen())">
+                      <app-icon name="chevSm" />Дополнительные требования
+                    </button>
+                    @if (extraOpen()) {
+                      @for (f of rows; track f.l) {
+                        <div class="cpxreq-f"><span class="l">{{ f.l }}</span>{{ f.v }}</div>
+                      }
+                    }
+                  </div>
+                }
+              }
               <div class="cpsect">
                 <div class="cpsh">
                   <h4>Компетенции</h4>
@@ -157,57 +172,41 @@ import { CtLevel } from '../../ctrack/ct-level';
               <p class="cpnote"><app-icon name="info" />Требования появятся, когда в карточке будет хотя бы один грейд.</p>
             }
           </div>
-        </div>
-        <div
-          class="c"
-          event-members
-          title="Сотрудники с должностью"
-          [rows]="staff()"
-          [pool]="s.memberPool"
-          [types]="memberTypes"
-          [roles]="staffRoles()"
-          [cols]="staffCols"
-          memberLabel="Сотрудник"
-          roleLabel="Грейд"
-          fromLabel="Дата присвоения"
-          edit="none"
-          filters
-          paging="pages"
-          roleMode="single"
-        ></div>
-      </div>
-      <div class="cR">
-        <div class="c career-experts">
-          <div class="ch"><h3>Лидеры и эксперты<span class="chip">{{ curators().length }}</span></h3></div>
-          <div class="cb">
-            @for (m of curators(); track m.id) {
-              <div class="mem" (click)="nav.go('emp', { emp: m.n })">
-                @if (av(m.n).photo; as photo) {
-                  <img class="av" [src]="photo" alt="" />
-                } @else {
-                  <span class="av" [class]="av(m.n).cls"></span>
-                }
-                <div class="i">
-                  <div class="nm">{{ m.n }}</div>
-                  @if (m.pos) {
-                    <div class="rl">{{ m.pos }}</div>
-                  }
-                  <div class="gltags">
-                    @for (role of m.roles; track role) {
-                      <span class="bdg">{{ role }}</span>
-                    }
-                  </div>
-                </div>
-              </div>
-            } @empty {
-              <p class="cpnote"><app-icon name="info" />Лидер и эксперты появятся, когда их добавят в карточку.</p>
-            }
-          </div>
-        </div>
-      </div>
     </div>
+    <div
+      class="c"
+      event-members
+      title="Лидеры и эксперты"
+      [rows]="curators()"
+      [pool]="s.memberPool"
+      [types]="memberTypes"
+      [roles]="curatorRoles"
+      [cols]="curatorCols"
+      memberLabel="Сотрудник"
+      edit="none"
+      filters
+      paging="pages"
+      roleMode="multi"
+    ></div>
+    <div
+      class="c"
+      event-members
+      title="Сотрудники с должностью"
+      [rows]="staff()"
+      [pool]="s.memberPool"
+      [types]="memberTypes"
+      [roles]="staffRoles()"
+      [cols]="staffCols"
+      memberLabel="Сотрудник"
+      roleLabel="Грейд"
+      fromLabel="Дата присвоения"
+      edit="none"
+      filters
+      paging="pages"
+      roleMode="single"
+    ></div>
   `,
-  styleUrls: ['../career-road/career-road.scss', '../career-req/career-req.scss', '../career-experts/career-experts.scss'],
+  styleUrls: ['../career-road/career-road.scss', '../career-req/career-req.scss'],
   encapsulation: ViewEncapsulation.None,
   host: { class: 'hrview' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -218,8 +217,13 @@ export class CareerHrView {
 
   /** какой грейд открыт в требованиях. Цвета ступеней от этого не зависят: все серые */
   protected readonly grade = signal('');
+  /** карточка «Дополнительные требования» */
+  protected readonly extraOpen = signal(true);
   protected readonly memberTypes = EVM_TYPES;
   protected readonly staffCols: EvCol[] = ['member', 'role', 'from'];
+  /** лидер и эксперты не зависят от выбранного грейда */
+  protected readonly curatorRoles = ['Лидер должности', 'Эксперт'];
+  protected readonly curatorCols: EvCol[] = ['member', 'role', 'from'];
   /** список уже сужен выбранным грейдом, поэтому фильтр предлагает только его */
   protected readonly staff = computed(() => this.s.holders().filter((h) => h.roles.includes(this.grade())));
   protected readonly staffRoles = computed(() => (this.grade() ? [this.grade()] : []));
@@ -232,7 +236,6 @@ export class CareerHrView {
     const g = this.grade();
     return this.s.comps().filter((c) => !!c.levels[g]);
   });
-  protected readonly av = personAvatar;
 
   constructor() {
     effect(() => {
@@ -242,6 +245,15 @@ export class CareerHrView {
     });
   }
 
+  /** те же поля, что в форме грейда, сверху вниз. Пустое пояснение не показываем */
+  protected extras(g: { expBand: string; exp: string; eduLevel: string; edu: string }): { l: string; v: string }[] {
+    const rows: { l: string; v: string }[] = [];
+    if (EXP_LABEL[g.expBand]) rows.push({ l: 'Опыт', v: EXP_LABEL[g.expBand] });
+    if (g.exp) rows.push({ l: 'Требования к опыту', v: g.exp });
+    if (g.eduLevel) rows.push({ l: 'Уровень образования', v: g.eduLevel });
+    if (g.edu) rows.push({ l: 'Требования к образованию', v: g.edu });
+    return rows;
+  }
   protected compCount(grade: string): number {
     return this.s.comps().filter((c) => !!c.levels[grade]).length;
   }
